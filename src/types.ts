@@ -3,4 +3,14 @@ export interface Sound {
   name: string;
   emoji: string;
   url: string;
+  likes: number;
+  dislikes: number;
+  userLiked: boolean;
+  userDisliked: boolean;
+}
+
+export interface Playlist {
+  id: number;
+  name: string;
+  soundIds: number[];
 }

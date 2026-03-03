@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
 
 * {
   box-sizing: border-box;
@@ -8,4 +9,54 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  font-family: 'Nunito', sans-serif;
+  background: #0b0b0b;
+  color: #e8e8e8;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Fredoka', sans-serif;
+  color: #ffffff;
+}
+
+/* Meme caption font — Impact style, white text */
+.meme-caption {
+  font-family: Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  -webkit-text-stroke: 1px rgba(0,0,0,0.4);
+  paint-order: stroke fill;
+}
+
+/* Labels and form text */
+label {
+  color: #888888;
+}
+
+input, textarea, select {
+  color: #e8e8e8;
+}
+
+input::placeholder, textarea::placeholder {
+  color: rgba(136, 136, 136, 0.5);
+}
+
+button {
+  color: #e8e8e8;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #111;
+}
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
 }

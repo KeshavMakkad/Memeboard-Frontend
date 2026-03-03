@@ -1,60 +1,220 @@
-import type { Sound } from '../types';
+import { useState, useEffect, useCallback } from 'react';
+import type { Sound, Playlist } from '../types';
 
 interface SoundRowProps {
   sound: Sound;
   isPlaying: boolean;
   onPlay: () => void;
+  onLike: () => void;
+  onDislike: () => void;
+  playlists: Playlist[];
+  onAddToPlaylist: (playlistId: number, soundId: number) => void;
+  /** If set, this card is rendered inside a playlist — enables "Remove from Playlist" */
+  currentPlaylistId?: number;
+  onRemoveFromPlaylist?: (playlistId: number, soundId: number) => void;
+  index?: number;
+  gradient?: string;
 }
 
-const SoundRow = ({ sound, isPlaying, onPlay }: SoundRowProps) => {
+const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAddToPlaylist, currentPlaylistId, onRemoveFromPlaylist, gradient = 'from-violet-600 to-indigo-500' }: SoundRowProps) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState({ x: 0, y: 0 });
+  const [showPlaylistPicker, setShowPlaylistPicker] = useState(false);
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    setShowPlaylistPicker(false);
+  }, []);
+
+  useEffect(() => {
+    if (menuOpen) {
+      document.addEventListener('click', closeMenu);
+      document.addEventListener('contextmenu', closeMenu);
+    }
+    return () => {
+      document.removeEventListener('click', closeMenu);
+      document.removeEventListener('contextmenu', closeMenu);
+    };
+  }, [menuOpen, closeMenu]);
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setMenuPos({ x: e.clientX, y: e.clientY });
+    setMenuOpen(true);
+    setShowPlaylistPicker(false);
+  };
+
+  const isInsidePlaylist = currentPlaylistId !== undefined;
+
   return (
-    <div
-      className={`
-        group flex items-center gap-4 px-4 py-3 rounded-lg
-        hover:bg-white/5 cursor-pointer transition-all
-        ${isPlaying ? 'bg-white/5' : ''}
-      `}
-      onClick={onPlay}
-    >
-      {/* Play Button / Album Art */}
-      <div className="relative flex-shrink-0">
-        <div className={`
-          w-12 h-12 rounded-md flex items-center justify-center text-2xl
-          ${isPlaying ? 'bg-primary-500' : 'bg-gray-800'}
-          transition-all group-hover:scale-105
-        `}>
-          {isPlaying ? '▶️' : sound.emoji}
+    <>
+      <div
+        onContextMenu={handleContextMenu}
+        className={`
+          group rounded-xl overflow-hidden transition-all duration-200
+          hover:-translate-y-0.5 hover:shadow-xl
+          active:translate-y-0 active:scale-[0.98]
+          ${isPlaying ? 'ring-2 ring-gag-accent shadow-lg shadow-gag-accent/30 scale-[1.02]' : 'shadow-md'}
+        `}
+      >
+        <button
+          onClick={onPlay}
+          className={`w-full bg-gradient-to-br ${gradient} px-3 py-4 flex flex-col items-center justify-center cursor-pointer relative rounded-t-xl`}
+        >
+          {isPlaying && <div className="absolute inset-0 bg-black/20 animate-pulse rounded-t-xl" />}
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all rounded-t-xl" />
+
+          <span className={`text-4xl drop-shadow-lg relative z-10 transition-transform duration-200
+            ${isPlaying ? '' : 'group-hover:scale-110 group-hover:-rotate-6'}
+          `}>
+            {sound.emoji}
+          </span>
+          <span className="meme-caption text-white text-xs text-center leading-tight drop-shadow-lg relative z-10 mt-2 truncate w-full px-1">
+            {sound.name}
+          </span>
+          {isPlaying && (
+            <div className="flex gap-0.5 items-end h-3 mt-1.5 relative z-10">
+              {[0, 0.15, 0.3, 0.45, 0.6].map((delay, i) => (
+                <div
+                  key={i}
+                  className="w-1 bg-white rounded-full animate-[wave_0.8s_ease-in-out_infinite]"
+                  style={{ animationDelay: `${delay}s`, height: [5, 8, 12, 8, 5][i] }}
+                />
+              ))}
+            </div>
+          )}
+        </button>
+
+        {/* Bottom bar: YouTube-style like/dislike pill */}
+        <div className="bg-gag-card px-2 py-1.5 flex items-center justify-center border-t border-gag-border rounded-b-xl">
+          <div className="flex items-center bg-[#272727] rounded-full overflow-hidden">
+            <button
+              onClick={(e) => { e.stopPropagation(); if (!sound.userLiked) onLike(); }}
+              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold transition-colors
+                ${sound.userLiked ? 'text-gag-green bg-gag-green/15' : 'text-gag-muted hover:text-gag-green hover:bg-white/5'}
+                ${sound.userLiked ? 'cursor-default' : 'cursor-pointer'}
+              `}
+            >
+              <span>👍</span>
+              <span>{sound.likes}</span>
+            </button>
+            <div className="w-px h-4 bg-[#505050]" />
+            <button
+              onClick={(e) => { e.stopPropagation(); if (!sound.userDisliked) onDislike(); }}
+              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold transition-colors
+                ${sound.userDisliked ? 'text-gag-red bg-gag-red/15' : 'text-gag-muted hover:text-gag-red hover:bg-white/5'}
+                ${sound.userDisliked ? 'cursor-default' : 'cursor-pointer'}
+              `}
+            >
+              <span>👎</span>
+              <span>{sound.dislikes}</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Sound Info */}
-      <div className="flex-1 min-w-0">
-        <div className={`
-          font-medium truncate
-          ${isPlaying ? 'text-primary-400' : 'text-white'}
-        `}>
-          {sound.name}
-        </div>
-        <div className="text-sm text-gray-400">
-          Meme Sound
-        </div>
-      </div>
+      {/* Spotify-style right-click context menu */}
+      {menuOpen && (
+        <div
+          className="fixed z-[200] w-48 bg-[#282828] border border-[#3e3e3e] rounded-lg shadow-2xl py-1 animate-fade-in"
+          style={{
+            left: menuPos.x,
+            top: menuPos.y,
+            boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {!showPlaylistPicker ? (
+            <>
+              <button
+                onClick={() => { onPlay(); closeMenu(); }}
+                className="w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-[#e8e8e8] hover:bg-[#3e3e3e] transition-colors text-left"
+              >
+                ▶️ Play
+              </button>
 
-      {/* Playing Indicator */}
-      {isPlaying && (
-        <div className="flex gap-1 items-end h-4">
-          <div className="w-1 bg-primary-400 animate-[wave_1s_ease-in-out_infinite] h-2" style={{ animationDelay: '0s' }} />
-          <div className="w-1 bg-primary-400 animate-[wave_1s_ease-in-out_infinite] h-3" style={{ animationDelay: '0.2s' }} />
-          <div className="w-1 bg-primary-400 animate-[wave_1s_ease-in-out_infinite] h-4" style={{ animationDelay: '0.4s' }} />
-          <div className="w-1 bg-primary-400 animate-[wave_1s_ease-in-out_infinite] h-2" style={{ animationDelay: '0.6s' }} />
+              {/* If inside a playlist: show Remove. Otherwise: show Add to Playlist */}
+              {isInsidePlaylist ? (
+                <button
+                  onClick={() => {
+                    onRemoveFromPlaylist?.(currentPlaylistId!, sound.id);
+                    closeMenu();
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-gag-red hover:bg-[#3e3e3e] transition-colors text-left"
+                >
+                  ✕ Remove from Playlist
+                </button>
+              ) : (
+                <button
+                  onClick={() => setShowPlaylistPicker(true)}
+                  className="w-full flex items-center justify-between px-3 py-2 text-sm font-semibold text-[#e8e8e8] hover:bg-[#3e3e3e] transition-colors text-left"
+                >
+                  <span>📋 Add to Playlist</span>
+                  <span className="text-xs text-[#999]">›</span>
+                </button>
+              )}
+
+              <div className="border-t border-[#3e3e3e] my-1" />
+              <button
+                onClick={() => { if (!sound.userLiked) onLike(); closeMenu(); }}
+                className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold transition-colors text-left
+                  ${sound.userLiked ? 'text-gag-green cursor-default' : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'}
+                `}
+              >
+                👍 {sound.userLiked ? 'Liked' : 'Like'}
+              </button>
+              <button
+                onClick={() => { if (!sound.userDisliked) onDislike(); closeMenu(); }}
+                className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold transition-colors text-left
+                  ${sound.userDisliked ? 'text-gag-red cursor-default' : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'}
+                `}
+              >
+                👎 {sound.userDisliked ? 'Disliked' : 'Dislike'}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setShowPlaylistPicker(false)}
+                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-[#999] hover:text-white hover:bg-[#3e3e3e] transition-colors text-left"
+              >
+                ‹ Back
+              </button>
+              <div className="border-t border-[#3e3e3e] my-1" />
+              <div className="max-h-40 overflow-y-auto">
+                {playlists.length === 0 && (
+                  <p className="px-3 py-2 text-xs text-[#999] font-semibold">No playlists yet</p>
+                )}
+                {playlists.map((pl) => {
+                  const alreadyInPlaylist = pl.soundIds.includes(sound.id);
+                  return (
+                    <button
+                      key={pl.id}
+                      onClick={() => {
+                        if (!alreadyInPlaylist) {
+                          onAddToPlaylist(pl.id, sound.id);
+                        }
+                        closeMenu();
+                      }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-semibold transition-colors text-left
+                        ${alreadyInPlaylist
+                          ? 'text-[#666] cursor-default'
+                          : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'
+                        }
+                      `}
+                      disabled={alreadyInPlaylist}
+                    >
+                      {alreadyInPlaylist ? '✓' : '📁'} {pl.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
       )}
-
-      {/* Duration */}
-      <div className="text-sm text-gray-400 w-12 text-right">
-        0:02
-      </div>
-    </div>
+    </>
   );
 };
 
