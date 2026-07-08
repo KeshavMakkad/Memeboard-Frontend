@@ -12,11 +12,26 @@ interface SoundRowProps {
   /** If set, this card is rendered inside a playlist — enables "Remove from Playlist" */
   currentPlaylistId?: number;
   onRemoveFromPlaylist?: (playlistId: number, soundId: number) => void;
-  index?: number;
+  /** Owner-only: allow deleting the sound entirely. */
+  canDelete?: boolean;
+  onDeleteSound?: (soundId: number) => void;
   gradient?: string;
 }
 
-const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAddToPlaylist, currentPlaylistId, onRemoveFromPlaylist, gradient = 'from-violet-600 to-indigo-500' }: SoundRowProps) => {
+const SoundRow = ({
+  sound,
+  isPlaying,
+  onPlay,
+  onLike,
+  onDislike,
+  playlists,
+  onAddToPlaylist,
+  currentPlaylistId,
+  onRemoveFromPlaylist,
+  canDelete,
+  onDeleteSound,
+  gradient = 'from-violet-600 to-indigo-500',
+}: SoundRowProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ x: 0, y: 0 });
   const [showPlaylistPicker, setShowPlaylistPicker] = useState(false);
@@ -51,12 +66,9 @@ const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAd
     <>
       <div
         onContextMenu={handleContextMenu}
-        className={`
-          group rounded-xl overflow-hidden transition-all duration-200
-          hover:-translate-y-0.5 hover:shadow-xl
-          active:translate-y-0 active:scale-[0.98]
-          ${isPlaying ? 'ring-2 ring-gag-accent shadow-lg shadow-gag-accent/30 scale-[1.02]' : 'shadow-md'}
-        `}
+        className={`group rounded-xl overflow-hidden transition-all duration-200
+          hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.98]
+          ${isPlaying ? 'ring-2 ring-gag-accent shadow-lg shadow-gag-accent/30 scale-[1.02]' : 'shadow-md'}`}
       >
         <button
           onClick={onPlay}
@@ -65,9 +77,19 @@ const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAd
           {isPlaying && <div className="absolute inset-0 bg-black/20 animate-pulse rounded-t-xl" />}
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all rounded-t-xl" />
 
-          <span className={`text-4xl drop-shadow-lg relative z-10 transition-transform duration-200
-            ${isPlaying ? '' : 'group-hover:scale-110 group-hover:-rotate-6'}
-          `}>
+          {!sound.isPublic && (
+            <span
+              className="absolute top-1.5 right-1.5 z-10 text-[10px] bg-black/40 rounded-full w-5 h-5 flex items-center justify-center"
+              title="Private — only you can see this"
+            >
+              🔒
+            </span>
+          )}
+
+          <span
+            className={`text-4xl drop-shadow-lg relative z-10 transition-transform duration-200
+              ${isPlaying ? '' : 'group-hover:scale-110 group-hover:-rotate-6'}`}
+          >
             {sound.emoji}
           </span>
           <span className="meme-caption text-white text-xs text-center leading-tight drop-shadow-lg relative z-10 mt-2 truncate w-full px-1">
@@ -86,26 +108,28 @@ const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAd
           )}
         </button>
 
-        {/* Bottom bar: YouTube-style like/dislike pill */}
+        {/* Bottom bar: YouTube-style like/dislike pill (toggleable) */}
         <div className="bg-gag-card px-2 py-1.5 flex items-center justify-center border-t border-gag-border rounded-b-xl">
           <div className="flex items-center bg-[#272727] rounded-full overflow-hidden">
             <button
-              onClick={(e) => { e.stopPropagation(); if (!sound.userLiked) onLike(); }}
-              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold transition-colors
-                ${sound.userLiked ? 'text-gag-green bg-gag-green/15' : 'text-gag-muted hover:text-gag-green hover:bg-white/5'}
-                ${sound.userLiked ? 'cursor-default' : 'cursor-pointer'}
-              `}
+              onClick={(e) => {
+                e.stopPropagation();
+                onLike();
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer
+                ${sound.userLiked ? 'text-gag-green bg-gag-green/15' : 'text-gag-muted hover:text-gag-green hover:bg-white/5'}`}
             >
               <span>👍</span>
               <span>{sound.likes}</span>
             </button>
             <div className="w-px h-4 bg-[#505050]" />
             <button
-              onClick={(e) => { e.stopPropagation(); if (!sound.userDisliked) onDislike(); }}
-              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold transition-colors
-                ${sound.userDisliked ? 'text-gag-red bg-gag-red/15' : 'text-gag-muted hover:text-gag-red hover:bg-white/5'}
-                ${sound.userDisliked ? 'cursor-default' : 'cursor-pointer'}
-              `}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDislike();
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer
+                ${sound.userDisliked ? 'text-gag-red bg-gag-red/15' : 'text-gag-muted hover:text-gag-red hover:bg-white/5'}`}
             >
               <span>👎</span>
               <span>{sound.dislikes}</span>
@@ -118,23 +142,21 @@ const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAd
       {menuOpen && (
         <div
           className="fixed z-[200] w-48 bg-[#282828] border border-[#3e3e3e] rounded-lg shadow-2xl py-1 animate-fade-in"
-          style={{
-            left: menuPos.x,
-            top: menuPos.y,
-            boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
-          }}
+          style={{ left: menuPos.x, top: menuPos.y, boxShadow: '0 16px 48px rgba(0,0,0,0.6)' }}
           onClick={(e) => e.stopPropagation()}
         >
           {!showPlaylistPicker ? (
             <>
               <button
-                onClick={() => { onPlay(); closeMenu(); }}
+                onClick={() => {
+                  onPlay();
+                  closeMenu();
+                }}
                 className="w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-[#e8e8e8] hover:bg-[#3e3e3e] transition-colors text-left"
               >
                 ▶️ Play
               </button>
 
-              {/* If inside a playlist: show Remove. Otherwise: show Add to Playlist */}
               {isInsidePlaylist ? (
                 <button
                   onClick={() => {
@@ -157,21 +179,40 @@ const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAd
 
               <div className="border-t border-[#3e3e3e] my-1" />
               <button
-                onClick={() => { if (!sound.userLiked) onLike(); closeMenu(); }}
+                onClick={() => {
+                  onLike();
+                  closeMenu();
+                }}
                 className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold transition-colors text-left
-                  ${sound.userLiked ? 'text-gag-green cursor-default' : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'}
-                `}
+                  ${sound.userLiked ? 'text-gag-green' : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'}`}
               >
                 👍 {sound.userLiked ? 'Liked' : 'Like'}
               </button>
               <button
-                onClick={() => { if (!sound.userDisliked) onDislike(); closeMenu(); }}
+                onClick={() => {
+                  onDislike();
+                  closeMenu();
+                }}
                 className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold transition-colors text-left
-                  ${sound.userDisliked ? 'text-gag-red cursor-default' : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'}
-                `}
+                  ${sound.userDisliked ? 'text-gag-red' : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'}`}
               >
                 👎 {sound.userDisliked ? 'Disliked' : 'Dislike'}
               </button>
+
+              {canDelete && onDeleteSound && (
+                <>
+                  <div className="border-t border-[#3e3e3e] my-1" />
+                  <button
+                    onClick={() => {
+                      onDeleteSound(sound.id);
+                      closeMenu();
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-gag-red hover:bg-[#3e3e3e] transition-colors text-left"
+                  >
+                    🗑️ Delete Sound
+                  </button>
+                </>
+              )}
             </>
           ) : (
             <>
@@ -192,17 +233,11 @@ const SoundRow = ({ sound, isPlaying, onPlay, onLike, onDislike, playlists, onAd
                     <button
                       key={pl.id}
                       onClick={() => {
-                        if (!alreadyInPlaylist) {
-                          onAddToPlaylist(pl.id, sound.id);
-                        }
+                        if (!alreadyInPlaylist) onAddToPlaylist(pl.id, sound.id);
                         closeMenu();
                       }}
                       className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-semibold transition-colors text-left
-                        ${alreadyInPlaylist
-                          ? 'text-[#666] cursor-default'
-                          : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'
-                        }
-                      `}
+                        ${alreadyInPlaylist ? 'text-[#666] cursor-default' : 'text-[#e8e8e8] hover:bg-[#3e3e3e]'}`}
                       disabled={alreadyInPlaylist}
                     >
                       {alreadyInPlaylist ? '✓' : '📁'} {pl.name}
