@@ -1,87 +1,66 @@
-# MemeBoard
+# MemeBoard – Frontend
 
-A modern, visually stunning meme soundboard built with React, TypeScript, and Tailwind CSS.
+A Spotify-inspired meme soundboard built with **React 19, TypeScript, Vite, and
+Tailwind CSS**. This is the web client; it talks to the
+[MemeBoard API](https://github.com/KeshavMakkad/Memeboard-Backend) (FastAPI +
+PostgreSQL) for auth, sounds, uploads, reactions, and playlists.
 
-## 🚀 Quick Start
+## Features
 
-### Prerequisites
-- Node.js 18+ installed
+- 🔐 Account sign-up / login (JWT), with sessions that persist across reloads
+- 🔊 Interactive soundboard with instant playback and a now-playing bar
+- 🔍 Live search across sounds and playlists
+- 👍 / 👎 Per-user likes and dislikes (toggleable)
+- ⬆️ Upload your own sounds as **public** or **private**
+- 📋 Create playlists and add/remove sounds
+- 🗑️ Delete your own uploads
+- 🎭 Meme-styled dark UI with gradients and animations
 
-### Installation & Running
+## Quick start
+
+You need the backend running first (see its README). Then:
 
 ```bash
-# Navigate to project directory
-cd /Users/keshavmakkad/.gemini/antigravity/scratch/memeboard
-
-# Install dependencies
 npm install
-
-# Start development server
+cp .env.example .env    # optional; defaults to http://localhost:8000
 npm run dev
 ```
 
-The app will be available at **http://localhost:5173/**
+Open **http://localhost:5173**.
 
-## 📦 Tech Stack
+### Configuration
 
-- **React 18** - UI framework
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **Tailwind CSS v4** - Styling
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `VITE_API_URL` | `http://localhost:8000` | Base URL of the MemeBoard API |
 
-## ✨ Features
-
-- 🎨 Modern dark theme with vibrant gradients
-- 🔊 9 pre-loaded meme sounds
-- ⚡ Instant audio playback
-- 📱 Fully responsive design
-- ✨ Smooth animations and hover effects
-- 🎭 Visual feedback during playback
-
-## 🎵 Adding Custom Sounds
-
-Edit the `sounds` array in `src/components/Soundboard.tsx`:
-
-```typescript
-const sounds: Sound[] = [
-  { 
-    id: 1, 
-    name: 'Your Sound', 
-    emoji: '🎵', 
-    url: 'https://example.com/sound.mp3'
-  },
-  // Add more sounds...
-];
-```
-
-## 📁 Project Structure
+## Project structure
 
 ```
 src/
+├── api/
+│   ├── client.ts        # fetch wrapper (auth header, error normalization)
+│   └── index.ts         # typed API calls + response mappers
+├── context/
+│   └── AuthContext.tsx  # auth state (login/register/logout, token persistence)
 ├── components/
-│   ├── Soundboard.tsx      # Main component
-│   └── SoundButton.tsx     # Button component
-├── types.ts                # TypeScript types
-├── App.tsx                 # Root component
-└── index.css              # Global styles
+│   ├── AuthScreen.tsx   # login / register
+│   ├── Soundboard.tsx   # main shell + data owner
+│   ├── SoundRow.tsx     # sound card (play, react, context menu)
+│   ├── UploadSound.tsx  # upload form with visibility toggle
+│   └── PlaylistView.tsx # playlist management
+├── config.ts            # env-derived config
+├── types.ts             # shared types
+└── App.tsx              # auth gate
 ```
 
-## 🎨 Customization
+## Tech stack
 
-### Colors
-Edit `tailwind.config.js` to customize the color palette.
+- **React 19** + **TypeScript**
+- **Vite 7** build tooling
+- **Tailwind CSS v4** styling
 
-### Gradients
-Modify the `gradients` array in `src/components/Soundboard.tsx`.
+## Deployment
 
-### Animations
-Adjust animation timings in `tailwind.config.js` under `theme.extend.animation`.
-
-## 📝 License
-
-This is a Proof of Concept project. Feel free to use and modify as needed.
-
-## 🙏 Acknowledgments
-
-- Audio files sourced from MyInstants.com
-- Built with React + Vite + TypeScript + Tailwind CSS
+Deploys cleanly to Vercel/Netlify. Set `VITE_API_URL` to your deployed API URL
+and add that frontend origin to the backend's `CORS_ORIGINS`.
