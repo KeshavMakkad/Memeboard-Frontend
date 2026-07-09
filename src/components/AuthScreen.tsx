@@ -48,7 +48,7 @@ const AuthScreen = () => {
   };
 
   const input =
-    'w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-sm ' +
+    'w-full px-3.5 py-2.5 rounded-xl bg-gag-fill border border-gag-border text-gag-text text-sm ' +
     'placeholder-gag-subtle focus:outline-none focus:border-gag-accent/70 focus:ring-2 focus:ring-gag-accent/20 transition';
 
   return (
@@ -60,7 +60,7 @@ const AuthScreen = () => {
       <div className="flex-1 flex items-center justify-center px-4 pb-20">
         <div className="w-full max-w-[380px]">
           <div className="text-center mb-7">
-            <h1 className="text-[26px] font-bold text-white tracking-tight">
+            <h1 className="text-[26px] font-bold text-gag-text tracking-tight">
               {isRegister ? 'Create your account' : 'Welcome back'}
             </h1>
             <p className="text-gag-muted text-sm mt-2">
@@ -69,16 +69,16 @@ const AuthScreen = () => {
           </div>
 
           <div className="relative">
-            <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-white/[0.08] to-transparent pointer-events-none" />
+            <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-gag-fillStrong to-transparent pointer-events-none" />
             <div className="relative rounded-2xl bg-gag-card backdrop-blur-xl border border-gag-border p-6 shadow-pop">
               {/* segmented toggle */}
-              <div className="flex p-1 mb-5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+              <div className="flex p-1 mb-5 rounded-xl bg-gag-fill border border-gag-border">
                 {(['login', 'register'] as Mode[]).map((m) => (
                   <button
                     key={m}
                     onClick={() => switchMode(m)}
                     className={`flex-1 py-2 rounded-lg text-[13px] font-semibold transition
-                      ${mode === m ? 'bg-white/[0.08] text-white shadow-card' : 'text-gag-muted hover:text-white'}`}
+                      ${mode === m ? 'bg-gag-fillStrong text-gag-text shadow-card' : 'text-gag-muted hover:text-gag-text'}`}
                   >
                     {m === 'login' ? 'Log in' : 'Sign up'}
                   </button>
@@ -110,7 +110,7 @@ const AuthScreen = () => {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full py-2.5 rounded-xl font-semibold text-sm text-white bg-gag-accent shadow-glow
+                  className="w-full py-2.5 rounded-xl font-semibold text-sm text-white bg-gag-accent shadow-card
                              hover:bg-gag-accentHover transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'}

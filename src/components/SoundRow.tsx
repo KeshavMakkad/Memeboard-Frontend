@@ -10,6 +10,7 @@ import {
   LockIcon,
   MoreIcon,
   CloseIcon,
+  DownloadIcon,
 } from './icons';
 
 interface SoundRowProps {
@@ -20,6 +21,7 @@ interface SoundRowProps {
   onDislike: () => void;
   playlists: Playlist[];
   onAddToPlaylist: (playlistId: number, soundId: number) => void;
+  onDownload?: (sound: Sound) => void;
   currentPlaylistId?: number;
   onRemoveFromPlaylist?: (playlistId: number, soundId: number) => void;
   canDelete?: boolean;
@@ -34,6 +36,7 @@ const SoundRow = ({
   onDislike,
   playlists,
   onAddToPlaylist,
+  onDownload,
   currentPlaylistId,
   onRemoveFromPlaylist,
   canDelete,
@@ -87,11 +90,11 @@ const SoundRow = ({
         onClick={onPlay}
         onContextMenu={handleContextMenu}
         className={`group relative flex items-center gap-3 pl-2 pr-2.5 py-2 rounded-xl cursor-pointer transition-colors
-          ${isPlaying ? 'bg-gag-accent/[0.08]' : 'hover:bg-white/[0.045]'}`}
+          ${isPlaying ? 'bg-gag-accent/[0.08]' : 'hover:bg-gag-fill'}`}
       >
         {/* Cover + play overlay */}
         <div className={`relative w-11 h-11 shrink-0 rounded-lg overflow-hidden flex items-center justify-center border
-          ${isPlaying ? 'border-gag-accent/40 bg-gag-accent/10' : 'border-white/[0.07] bg-white/[0.04]'}`}>
+          ${isPlaying ? 'border-gag-accent/40 bg-gag-accent/10' : 'border-gag-border bg-gag-fill'}`}>
           <span className="text-[22px] leading-none">{sound.emoji}</span>
           <span className={`absolute inset-0 bg-black/50 flex items-center justify-center text-white transition-opacity
             ${isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
@@ -102,7 +105,7 @@ const SoundRow = ({
         {/* Title */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className={`text-sm font-medium truncate ${isPlaying ? 'text-gag-accent' : 'text-white'}`} title={sound.name}>
+            <span className={`text-sm font-medium truncate ${isPlaying ? 'text-gag-accent' : 'text-gag-text'}`} title={sound.name}>
               {sound.name}
             </span>
             {!sound.isPublic && <LockIcon size={12} className="text-gag-subtle shrink-0" />}
@@ -129,15 +132,15 @@ const SoundRow = ({
         <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={onLike}
-            className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold transition
-              ${sound.userLiked ? 'text-gag-accent bg-gag-accent/10' : 'text-gag-muted hover:text-white hover:bg-white/[0.06]'}`}
+            className={`tnum flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold transition
+              ${sound.userLiked ? 'text-gag-accent bg-gag-accent/10' : 'text-gag-muted hover:text-gag-text hover:bg-gag-fillStrong'}`}
           >
             <ThumbUpIcon size={13} /> {sound.likes}
           </button>
           <button
             onClick={onDislike}
-            className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold transition
-              ${sound.userDisliked ? 'text-gag-red bg-gag-red/10' : 'text-gag-muted hover:text-white hover:bg-white/[0.06]'}`}
+            className={`tnum flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold transition
+              ${sound.userDisliked ? 'text-gag-red bg-gag-red/10' : 'text-gag-muted hover:text-gag-text hover:bg-gag-fillStrong'}`}
           >
             <ThumbDownIcon size={13} /> {sound.dislikes}
           </button>
@@ -146,7 +149,7 @@ const SoundRow = ({
         {/* More */}
         <button
           onClick={handleMoreClick}
-          className="shrink-0 w-8 h-8 rounded-md flex items-center justify-center text-gag-subtle hover:text-white hover:bg-white/[0.06] transition opacity-0 group-hover:opacity-100 focus:opacity-100"
+          className="shrink-0 w-8 h-8 rounded-md flex items-center justify-center text-gag-subtle hover:text-gag-text hover:bg-gag-fillStrong transition opacity-0 group-hover:opacity-100 focus:opacity-100"
           title="More"
         >
           <MoreIcon size={16} />
@@ -156,36 +159,41 @@ const SoundRow = ({
       {/* Context menu */}
       {menuOpen && (
         <div
-          className="fixed z-[200] w-52 bg-[#14151b]/95 backdrop-blur-xl border border-gag-border rounded-xl shadow-pop py-1.5 animate-scale-in"
+          className="fixed z-[200] w-52 bg-gag-card/95 backdrop-blur-xl border border-gag-border rounded-xl shadow-pop py-1.5 animate-scale-in"
           style={{ left: menuPos.x, top: menuPos.y }}
           onClick={(e) => e.stopPropagation()}
         >
           {!showPlaylistPicker ? (
             <>
-              <button onClick={() => { onPlay(); closeMenu(); }} className={`${menuItem} text-white hover:bg-white/[0.07]`}>
+              <button onClick={() => { onPlay(); closeMenu(); }} className={`${menuItem} text-gag-text hover:bg-gag-fillStrong`}>
                 <PlayIcon size={15} className="text-gag-muted" /> Play
               </button>
               {isInsidePlaylist ? (
-                <button onClick={() => { onRemoveFromPlaylist?.(currentPlaylistId!, sound.id); closeMenu(); }} className={`${menuItem} text-white hover:bg-white/[0.07]`}>
+                <button onClick={() => { onRemoveFromPlaylist?.(currentPlaylistId!, sound.id); closeMenu(); }} className={`${menuItem} text-gag-text hover:bg-gag-fillStrong`}>
                   <CloseIcon size={15} className="text-gag-muted" /> Remove from playlist
                 </button>
               ) : (
-                <button onClick={() => setShowPlaylistPicker(true)} className={`${menuItem} justify-between text-white hover:bg-white/[0.07]`}>
+                <button onClick={() => setShowPlaylistPicker(true)} className={`${menuItem} justify-between text-gag-text hover:bg-gag-fillStrong`}>
                   <span className="flex items-center gap-2.5"><PlusIcon size={15} className="text-gag-muted" /> Add to playlist</span>
                   <span className="text-gag-subtle">›</span>
                 </button>
               )}
               <div className="my-1 mx-2 border-t border-gag-border" />
-              <button onClick={() => { onLike(); closeMenu(); }} className={`${menuItem} ${sound.userLiked ? 'text-gag-accent' : 'text-white hover:bg-white/[0.07]'}`}>
+              <button onClick={() => { onLike(); closeMenu(); }} className={`${menuItem} ${sound.userLiked ? 'text-gag-accent' : 'text-gag-text hover:bg-gag-fillStrong'}`}>
                 <ThumbUpIcon size={15} className={sound.userLiked ? '' : 'text-gag-muted'} /> {sound.userLiked ? 'Liked' : 'Like'}
               </button>
-              <button onClick={() => { onDislike(); closeMenu(); }} className={`${menuItem} ${sound.userDisliked ? 'text-gag-red' : 'text-white hover:bg-white/[0.07]'}`}>
+              <button onClick={() => { onDislike(); closeMenu(); }} className={`${menuItem} ${sound.userDisliked ? 'text-gag-red' : 'text-gag-text hover:bg-gag-fillStrong'}`}>
                 <ThumbDownIcon size={15} className={sound.userDisliked ? '' : 'text-gag-muted'} /> {sound.userDisliked ? 'Disliked' : 'Dislike'}
               </button>
+              {onDownload && (
+                <button onClick={() => { onDownload(sound); closeMenu(); }} className={`${menuItem} text-gag-text hover:bg-gag-fillStrong`}>
+                  <DownloadIcon size={15} className="text-gag-muted" /> Download
+                </button>
+              )}
               {canDelete && onDeleteSound && (
                 <>
                   <div className="my-1 mx-2 border-t border-gag-border" />
-                  <button onClick={() => { onDeleteSound(sound.id); closeMenu(); }} className={`${menuItem} text-gag-red hover:bg-white/[0.07]`}>
+                  <button onClick={() => { onDeleteSound(sound.id); closeMenu(); }} className={`${menuItem} text-gag-red hover:bg-gag-fillStrong`}>
                     <TrashIcon size={15} /> Delete sound
                   </button>
                 </>
@@ -193,7 +201,7 @@ const SoundRow = ({
             </>
           ) : (
             <>
-              <button onClick={() => setShowPlaylistPicker(false)} className={`${menuItem} text-gag-muted hover:text-white hover:bg-white/[0.07]`}>
+              <button onClick={() => setShowPlaylistPicker(false)} className={`${menuItem} text-gag-muted hover:text-gag-text hover:bg-gag-fillStrong`}>
                 ‹ Back
               </button>
               <div className="my-1 mx-2 border-t border-gag-border" />
@@ -205,7 +213,7 @@ const SoundRow = ({
                     <button
                       key={pl.id}
                       onClick={() => { if (!already) onAddToPlaylist(pl.id, sound.id); closeMenu(); }}
-                      className={`${menuItem} ${already ? 'text-gag-subtle cursor-default' : 'text-white hover:bg-white/[0.07]'}`}
+                      className={`${menuItem} ${already ? 'text-gag-subtle cursor-default' : 'text-gag-text hover:bg-gag-fillStrong'}`}
                       disabled={already}
                     >
                       {already ? '✓' : <PlusIcon size={14} className="text-gag-muted" />} {pl.name}

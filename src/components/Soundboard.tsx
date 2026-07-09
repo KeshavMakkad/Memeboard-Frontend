@@ -6,6 +6,7 @@ import Logo from './Logo';
 import * as api from '../api';
 import { ApiError } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import type { Playlist, Sound } from '../types';
 import {
   SoundsIcon,
@@ -17,6 +18,9 @@ import {
   NextIcon,
   ReplayIcon,
   LogOutIcon,
+  SunIcon,
+  MoonIcon,
+  SparkleIcon,
 } from './icons';
 
 type View = 'sounds' | 'upload' | 'playlists';
@@ -30,9 +34,11 @@ const navItems: { key: View; label: string; Icon: typeof SoundsIcon }[] = [
 
 const Soundboard = () => {
   const { user, logout } = useAuth();
+  const { theme, toggle } = useTheme();
 
   const [sounds, setSounds] = useState<Sound[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [recommended, setRecommended] = useState<Sound[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -45,14 +51,26 @@ const Soundboard = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioMap] = useState(() => new Map<number, HTMLAudioElement>());
 
+  const refreshRecommendations = () => {
+    api
+      .listRecommendations(6)
+      .then(setRecommended)
+      .catch(() => setRecommended([]));
+  };
+
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const [s, p] = await Promise.all([api.listSounds(), api.listPlaylists()]);
+        const [s, p, r] = await Promise.all([
+          api.listSounds(),
+          api.listPlaylists(),
+          api.listRecommendations(6).catch(() => [] as Sound[]),
+        ]);
         if (active) {
           setSounds(s);
           setPlaylists(p);
+          setRecommended(r);
         }
       } catch (err) {
         if (active) setLoadError(err instanceof ApiError ? err.message : 'Failed to load data');
@@ -111,6 +129,17 @@ const Soundboard = () => {
       setToast({ message: 'Could not play this sound.', kind: 'error' });
     });
     audio.onended = () => setIsPlaying(false);
+
+    // Log the play (feeds recommendations); best-effort.
+    api.recordPlay(sound.id).then(refreshRecommendations).catch(() => {});
+  };
+
+  const handleDownload = async (sound: Sound) => {
+    try {
+      await api.downloadSound(sound);
+    } catch (err) {
+      showError(err);
+    }
   };
 
   const handleReplay = () => {
@@ -198,6 +227,22 @@ const Soundboard = () => {
     }
   };
 
+  const renderSoundRow = (sound: Sound) => (
+    <SoundRow
+      key={sound.id}
+      sound={sound}
+      isPlaying={currentSound === sound.id}
+      onPlay={() => playSound(sound)}
+      onLike={() => handleLike(sound)}
+      onDislike={() => handleDislike(sound)}
+      playlists={playlists}
+      onAddToPlaylist={handleAddToPlaylist}
+      onDownload={handleDownload}
+      canDelete={sound.ownerId != null && sound.ownerId === user?.id}
+      onDeleteSound={handleDeleteSound}
+    />
+  );
+
   const currentlyPlaying = sounds.find((s) => s.id === currentSound);
   const filteredSounds = sounds.filter((s) =>
     s.name.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -216,7 +261,7 @@ const Soundboard = () => {
     if (loadError) {
       return (
         <div className="max-w-md mx-auto text-center py-24">
-          <h2 className="text-lg font-semibold text-white">Couldn't reach the server</h2>
+          <h2 className="text-lg font-semibold text-gag-text">Couldn't reach the server</h2>
           <p className="text-gag-muted text-sm mt-2">{loadError}</p>
         </div>
       );
@@ -224,33 +269,30 @@ const Soundboard = () => {
     if (view === 'sounds') {
       return filteredSounds.length === 0 ? (
         <div className="text-center py-28">
-          <h2 className="text-lg font-semibold text-white">No sounds found</h2>
+          <h2 className="text-lg font-semibold text-gag-text">No sounds found</h2>
           <p className="text-gag-muted text-sm mt-2">
             {searchQuery ? `Nothing matches "${searchQuery}".` : 'Upload one to get started.'}
           </p>
         </div>
       ) : (
-        <div className="max-w-4xl">
-          <div className="flex items-baseline justify-between px-2 mb-2">
-            <h2 className="text-sm font-semibold text-white">All sounds</h2>
-            <span className="text-xs text-gag-subtle">{filteredSounds.length} total</span>
-          </div>
-          <div className="space-y-0.5">
-            {filteredSounds.map((sound) => (
-              <SoundRow
-                key={sound.id}
-                sound={sound}
-                isPlaying={currentSound === sound.id}
-                onPlay={() => playSound(sound)}
-                onLike={() => handleLike(sound)}
-                onDislike={() => handleDislike(sound)}
-                playlists={playlists}
-                onAddToPlaylist={handleAddToPlaylist}
-                canDelete={sound.ownerId != null && sound.ownerId === user?.id}
-                onDeleteSound={handleDeleteSound}
-              />
-            ))}
-          </div>
+        <div className="max-w-4xl space-y-7">
+          {!searchQuery && recommended.length > 0 && (
+            <section>
+              <div className="flex items-center gap-2 px-2 mb-2">
+                <SparkleIcon size={15} className="text-gag-accent" />
+                <h2 className="text-sm font-semibold text-gag-text">Recommended for you</h2>
+                <span className="text-xs text-gag-subtle">· from what you play</span>
+              </div>
+              <div className="space-y-0.5">{recommended.map(renderSoundRow)}</div>
+            </section>
+          )}
+          <section>
+            <div className="flex items-baseline justify-between px-2 mb-2">
+              <h2 className="text-sm font-semibold text-gag-text">All sounds</h2>
+              <span className="text-xs text-gag-subtle tnum">{filteredSounds.length} total</span>
+            </div>
+            <div className="space-y-0.5">{filteredSounds.map(renderSoundRow)}</div>
+          </section>
         </div>
       );
     }
@@ -271,6 +313,7 @@ const Soundboard = () => {
         onCreatePlaylist={handleCreatePlaylist}
         onDeletePlaylist={handleDeletePlaylist}
         onDeleteSound={handleDeleteSound}
+        onDownload={handleDownload}
       />
     );
   };
@@ -278,7 +321,7 @@ const Soundboard = () => {
   return (
     <div className="h-screen flex overflow-hidden text-gag-text">
       {/* Sidebar (desktop) */}
-      <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-gag-nav/60 backdrop-blur-xl border-r border-white/[0.06]">
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-gag-card/70 backdrop-blur-xl border-r border-gag-border">
         <div className="px-5 py-5">
           <Logo />
         </div>
@@ -288,7 +331,7 @@ const Soundboard = () => {
               key={key}
               onClick={() => setView(key)}
               className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition
-                ${view === key ? 'bg-white/[0.06] text-white' : 'text-gag-muted hover:text-white hover:bg-white/[0.03]'}`}
+                ${view === key ? 'bg-gag-fillStrong text-gag-text' : 'text-gag-muted hover:text-gag-text hover:bg-gag-fill'}`}
             >
               {view === key && (
                 <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-gag-accent" />
@@ -306,10 +349,10 @@ const Soundboard = () => {
       {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0 h-screen">
         {/* Header */}
-        <header className="relative z-30 shrink-0 bg-gag-nav/50 backdrop-blur-xl border-b border-white/[0.06]">
+        <header className="relative z-30 shrink-0 bg-gag-card/60 backdrop-blur-xl border-b border-gag-border">
           <div className="flex items-center gap-3 h-16 px-4 sm:px-6">
             <div className="lg:hidden">
-              <Logo showWordmark={false} size={30} />
+              <Logo className="text-base" />
             </div>
 
             {view === 'sounds' ? (
@@ -323,16 +366,27 @@ const Soundboard = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sounds"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-gag-card border border-gag-border text-white text-sm
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-gag-card border border-gag-border text-gag-text text-sm
                              placeholder-gag-subtle focus:outline-none focus:border-gag-accent transition"
                 />
               </div>
             ) : (
-              <h1 className="text-lg font-bold text-white">{pageTitle}</h1>
+              <h1 className="text-lg font-bold text-gag-text">{pageTitle}</h1>
             )}
 
-            {/* Account menu */}
-            <div className="relative ml-auto">
+            <div className="ml-auto flex items-center gap-2">
+              {/* Theme toggle */}
+              <button
+                onClick={toggle}
+                title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-label="Toggle theme"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-gag-text hover:bg-gag-fill border border-gag-border transition"
+              >
+                {theme === 'dark' ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+              </button>
+
+              {/* Account menu */}
+              <div className="relative">
               <button
                 onClick={() => setMenuOpen((o) => !o)}
                 className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-gag-card border border-gag-border hover:border-gag-subtle transition"
@@ -340,7 +394,7 @@ const Soundboard = () => {
                 <span className="w-7 h-7 rounded-full bg-gag-accent flex items-center justify-center text-sm font-bold text-white">
                   {(user?.displayName?.[0] ?? '?').toUpperCase()}
                 </span>
-                <span className="hidden sm:inline text-sm font-semibold text-white max-w-[120px] truncate">
+                <span className="hidden sm:inline text-sm font-semibold text-gag-text max-w-[120px] truncate">
                   {user?.displayName}
                 </span>
               </button>
@@ -350,14 +404,14 @@ const Soundboard = () => {
                   <div className="absolute right-0 mt-2 w-56 bg-gag-card border border-gag-border rounded-xl shadow-pop py-1.5 z-50 animate-scale-in origin-top-right">
                     <div className="px-4 py-2.5 border-b border-gag-border">
                       <p className="text-xs text-gag-muted">Signed in as</p>
-                      <p className="text-sm text-white font-semibold truncate">{user?.email}</p>
+                      <p className="text-sm text-gag-text font-semibold truncate">{user?.email}</p>
                     </div>
                     <button
                       onClick={() => {
                         setMenuOpen(false);
                         logout();
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-gag-muted hover:text-white hover:bg-gag-cardHover transition"
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-gag-muted hover:text-gag-text hover:bg-gag-cardHover transition"
                     >
                       <LogOutIcon size={17} />
                       Log out
@@ -365,6 +419,7 @@ const Soundboard = () => {
                   </div>
                 </>
               )}
+              </div>
             </div>
           </div>
         </header>
@@ -376,17 +431,17 @@ const Soundboard = () => {
 
         {/* Now playing bar */}
         {currentlyPlaying && (
-          <div className="shrink-0 bg-gag-nav/70 backdrop-blur-xl border-t border-white/[0.06] animate-slide-up">
+          <div className="shrink-0 bg-gag-card/70 backdrop-blur-xl border-t border-gag-border animate-slide-up">
             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
                   className={`relative w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 overflow-hidden border
-                    ${isPlaying ? 'border-gag-accent/40 bg-gag-accent/10' : 'border-white/[0.08] bg-white/[0.04]'}`}
+                    ${isPlaying ? 'border-gag-accent/40 bg-gag-accent/10' : 'border-gag-border bg-gag-fill'}`}
                 >
                   {currentlyPlaying.emoji}
                 </div>
                 <div className="min-w-0">
-                  <div className="font-semibold text-white text-sm truncate">
+                  <div className="font-semibold text-gag-text text-sm truncate">
                     {currentlyPlaying.name}
                   </div>
                   <div className="flex items-center gap-1.5 mt-0.5">
@@ -411,14 +466,14 @@ const Soundboard = () => {
               <div className="flex items-center gap-1">
                 <button
                   onClick={handleReplay}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-white hover:bg-gag-cardHover transition"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-gag-text hover:bg-gag-cardHover transition"
                   title="Replay"
                 >
                   <ReplayIcon size={18} />
                 </button>
                 <button
                   onClick={() => (isPlaying ? null : handleReplay())}
-                  className="w-10 h-10 rounded-full flex items-center justify-center bg-white text-black hover:scale-105 active:scale-95 transition disabled:bg-gag-accent disabled:text-black"
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-gag-accent text-white hover:bg-gag-accentHover active:scale-95 transition"
                   disabled={isPlaying}
                   title={isPlaying ? 'Playing' : 'Play'}
                 >
@@ -426,7 +481,7 @@ const Soundboard = () => {
                 </button>
                 <button
                   onClick={handlePlayNext}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-white hover:bg-gag-cardHover transition"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-gag-text hover:bg-gag-cardHover transition"
                   title="Next"
                 >
                   <NextIcon size={18} />
@@ -437,7 +492,7 @@ const Soundboard = () => {
         )}
 
         {/* Mobile bottom navigation */}
-        <nav className="lg:hidden shrink-0 bg-gag-nav/70 backdrop-blur-xl border-t border-white/[0.06] flex">
+        <nav className="lg:hidden shrink-0 bg-gag-card/70 backdrop-blur-xl border-t border-gag-border flex">
           {navItems.map(({ key, label, Icon }) => (
             <button
               key={key}

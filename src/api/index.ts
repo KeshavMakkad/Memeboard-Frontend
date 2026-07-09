@@ -1,5 +1,5 @@
 import type { Playlist, Sound, User } from '../types';
-import { apiFetch, setToken } from './client';
+import { ApiError, apiFetch, setToken } from './client';
 
 export { ApiError, getToken, setToken } from './client';
 
@@ -136,6 +136,34 @@ export async function clearReaction(id: number): Promise<Sound> {
 
 export async function deleteSound(id: number): Promise<void> {
   await apiFetch<void>(`/api/sounds/${id}`, { method: 'DELETE' });
+}
+
+/** Log that the current user played a sound (feeds recommendations). */
+export async function recordPlay(id: number): Promise<void> {
+  await apiFetch<void>(`/api/sounds/${id}/play`, { method: 'POST' });
+}
+
+export async function listRecommendations(limit = 6): Promise<Sound[]> {
+  const raw = await apiFetch<RawSound[]>(`/api/recommendations?limit=${limit}`);
+  return raw.map(mapSound);
+}
+
+/** Fetch a sound's audio and save it to the device for offline use. */
+export async function downloadSound(sound: Sound): Promise<void> {
+  if (!sound.url) throw new ApiError(0, 'No audio available to download.');
+  const res = await fetch(sound.url);
+  if (!res.ok) throw new ApiError(res.status, 'Could not download this sound.');
+  const blob = await res.blob();
+  const ext = (blob.type.split('/')[1] || 'mp3').replace('mpeg', 'mp3');
+  const safeName = sound.name.replace(/[^\w\s-]/g, '').trim() || 'sound';
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = objectUrl;
+  a.download = `${safeName}.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(objectUrl);
 }
 
 // --- Playlists ---

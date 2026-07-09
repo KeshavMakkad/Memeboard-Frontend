@@ -1,6 +1,7 @@
 import Soundboard from './components/Soundboard';
 import AuthScreen from './components/AuthScreen';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 function Gate() {
   const { user, loading } = useAuth();
@@ -18,9 +19,11 @@ function Gate() {
 
 function App() {
   return (
-    <AuthProvider>
-      <Gate />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
