@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import SoundRow from './SoundRow';
 import type { Sound, Playlist } from '../types';
+import {
+  PlusIcon,
+  LockIcon,
+  GlobeIcon,
+  ChevronDownIcon,
+  TrashIcon,
+  SearchIcon,
+  PlaylistIcon,
+} from './icons';
 
 interface PlaylistViewProps {
   sounds: Sound[];
@@ -16,18 +25,6 @@ interface PlaylistViewProps {
   onDeletePlaylist: (playlistId: number) => void;
   onDeleteSound: (soundId: number) => void;
 }
-
-const cardGradients = [
-  'from-rose-600 to-orange-500',
-  'from-violet-600 to-indigo-500',
-  'from-emerald-600 to-teal-500',
-  'from-amber-500 to-yellow-400',
-  'from-cyan-500 to-blue-500',
-  'from-pink-600 to-rose-500',
-  'from-indigo-500 to-purple-600',
-  'from-orange-500 to-red-500',
-  'from-teal-500 to-green-500',
-];
 
 const PlaylistView = ({
   sounds,
@@ -72,69 +69,65 @@ const PlaylistView = ({
       .filter((s) => s.name.toLowerCase().includes(addSoundSearch.toLowerCase()));
 
   return (
-    <div className="max-w-6xl mx-auto">
-      {/* Header + Create button */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-extrabold font-display text-white">📋 Playlists</h2>
+    <div>
+      {/* Top actions */}
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <p className="text-sm text-gag-muted">
+          {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'}
+        </p>
         <button
           onClick={() => setShowCreateForm(true)}
-          className="px-5 py-2.5 rounded-xl font-extrabold text-sm tracking-wide bg-gag-orange text-white
-                     hover:bg-gag-orange/90 hover:shadow-lg hover:shadow-gag-orange/30 hover:scale-[1.03]
-                     active:scale-[0.97] transition-all"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-sm text-white bg-gag-accent shadow-glow hover:bg-gag-accentHover transition"
         >
-          + New Playlist
+          <PlusIcon size={16} /> New playlist
         </button>
       </div>
 
-      {/* Create Playlist Modal */}
+      {/* Create modal */}
       {showCreateForm && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={() => setShowCreateForm(false)}
         >
           <div
-            className="bg-gag-nav border border-gag-border rounded-2xl p-6 w-full max-w-md shadow-2xl animate-fade-in"
+            className="bg-[#14151b]/95 backdrop-blur-xl border border-gag-border rounded-2xl p-6 w-full max-w-md shadow-pop animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-xl font-extrabold font-display text-white mb-4">Create New Playlist</h3>
+            <h3 className="text-lg font-bold text-white mb-4">New playlist</h3>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gag-muted uppercase tracking-widest mb-1.5">
-                  Playlist Name *
-                </label>
+                <label className="block text-xs font-semibold text-gag-muted mb-1.5">Name</label>
                 <input
                   type="text"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-                  placeholder="e.g. Dank Sounds 🔥"
+                  placeholder="e.g. Favorites"
                   autoFocus
-                  className="w-full px-4 py-3 rounded-xl bg-gag-bg border border-gag-border text-white text-sm
-                             font-semibold placeholder-gag-muted/40 focus:outline-none focus:border-gag-orange transition-all"
+                  className="w-full px-4 py-3 rounded-lg bg-gag-bg border border-gag-border text-white text-sm
+                             placeholder-gag-subtle focus:outline-none focus:border-gag-accent focus:ring-1 focus:ring-gag-accent/40 transition"
                 />
               </div>
 
               <div>
-                <span className="block text-xs font-bold text-gag-muted uppercase tracking-widest mb-1.5">
-                  Visibility
-                </span>
-                <div className="flex bg-gag-bg rounded-xl p-1 border border-gag-border">
+                <span className="block text-xs font-semibold text-gag-muted mb-2">Visibility</span>
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setFormIsPrivate(false)}
-                    className={`flex-1 py-2 rounded-lg text-sm font-extrabold transition-all
-                      ${!formIsPrivate ? 'bg-gag-accent text-white' : 'text-gag-muted hover:text-white'}`}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-semibold transition
+                      ${!formIsPrivate ? 'border-gag-accent bg-gag-accent/10 text-white' : 'border-gag-border text-gag-muted hover:border-gag-subtle'}`}
                   >
-                    🌍 Public
+                    <GlobeIcon size={16} className={!formIsPrivate ? 'text-gag-accent' : ''} /> Public
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormIsPrivate(true)}
-                    className={`flex-1 py-2 rounded-lg text-sm font-extrabold transition-all
-                      ${formIsPrivate ? 'bg-gag-orange text-white' : 'text-gag-muted hover:text-white'}`}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-semibold transition
+                      ${formIsPrivate ? 'border-gag-accent bg-gag-accent/10 text-white' : 'border-gag-border text-gag-muted hover:border-gag-subtle'}`}
                   >
-                    🔒 Private
+                    <LockIcon size={16} className={formIsPrivate ? 'text-gag-accent' : ''} /> Private
                   </button>
                 </div>
               </div>
@@ -143,114 +136,107 @@ const PlaylistView = ({
             <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setShowCreateForm(false)}
-                className="flex-1 py-2.5 rounded-xl font-bold text-sm text-gag-muted bg-gag-card hover:text-white hover:bg-gag-cardHover transition-all"
+                className="flex-1 py-2.5 rounded-lg font-semibold text-sm text-gag-muted bg-gag-bg border border-gag-border hover:text-white transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleCreate}
                 disabled={!formName.trim()}
-                className="flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white bg-gag-orange
-                           hover:bg-gag-orange/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 py-2.5 rounded-xl font-semibold text-sm text-white bg-gag-accent shadow-glow hover:bg-gag-accentHover transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Create Playlist
+                Create
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Search playlists */}
+      {/* Search */}
       {playlists.length > 0 && (
-        <div className="mb-5">
+        <div className="relative mb-5 max-w-md">
+          <SearchIcon size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-gag-subtle pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="🔍 Search playlists..."
-            className="w-full px-4 py-2.5 rounded-xl bg-gag-card border border-gag-border text-white text-sm
-                       font-semibold placeholder-gag-muted/60 focus:outline-none focus:border-gag-accent transition-all"
+            placeholder="Search playlists"
+            className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-gag-card border border-gag-border text-white text-sm
+                       placeholder-gag-subtle focus:outline-none focus:border-gag-accent transition"
           />
         </div>
       )}
 
       {/* Empty state */}
       {playlists.length === 0 && (
-        <div className="text-center py-16 bg-gag-card rounded-2xl border border-gag-border">
-          <div className="text-5xl mb-3">📭</div>
-          <p className="text-xl font-extrabold font-display text-white mb-1">No playlists yet</p>
-          <p className="text-gag-muted text-sm font-semibold">Hit "+ New Playlist" to get started!</p>
+        <div className="text-center py-24 rounded-2xl border border-gag-border bg-gag-card">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-gag-cardHover flex items-center justify-center text-gag-muted mb-4">
+            <PlaylistIcon size={24} />
+          </div>
+          <h2 className="text-base font-semibold text-white">No playlists yet</h2>
+          <p className="text-gag-muted text-sm mt-1">Create a playlist to organize your sounds.</p>
         </div>
       )}
 
-      {/* No search results */}
       {playlists.length > 0 && filteredPlaylists.length === 0 && (
-        <div className="text-center py-12">
-          <div className="text-4xl mb-2">🔍</div>
-          <p className="text-gag-muted text-sm font-bold">No playlists match "{searchQuery}"</p>
-        </div>
+        <p className="text-gag-muted text-sm py-8 text-center">No playlists match "{searchQuery}".</p>
       )}
 
-      {/* Playlist list */}
-      <div className="space-y-4">
+      {/* List */}
+      <div className="space-y-3">
         {filteredPlaylists.map((pl) => {
           const isExpanded = expandedId === pl.id;
           const playlistSounds = pl.soundIds.map(soundById).filter(Boolean) as Sound[];
           const filteredAddSounds = getFilteredAddSounds(pl);
 
           return (
-            <div
-              key={pl.id}
-              className="rounded-xl bg-gag-card border border-gag-border overflow-hidden hover:border-gag-orange/40 transition-colors"
-            >
-              {/* Header */}
-              <div className="w-full flex items-center justify-between px-5 py-3 hover:bg-gag-cardHover transition-colors">
+            <div key={pl.id} className="rounded-xl bg-gag-card border border-gag-border overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-3">
                 <button
                   onClick={() => {
                     setExpandedId(isExpanded ? null : pl.id);
                     setAddingToPlaylistId(null);
                     setAddSoundSearch('');
                   }}
-                  className="flex items-center gap-3 flex-1 text-left"
+                  className="flex items-center gap-3 flex-1 min-w-0 text-left"
                 >
-                  <span className="text-xl">{pl.isPrivate ? '🔒' : '📁'}</span>
-                  <span className="font-extrabold text-white font-display">{pl.name}</span>
-                  <span className="text-[10px] font-bold text-gag-orange bg-gag-orange/10 px-2 py-0.5 rounded-full">
+                  <span className="text-gag-muted shrink-0">
+                    {pl.isPrivate ? <LockIcon size={18} /> : <PlaylistIcon size={18} />}
+                  </span>
+                  <span className="font-semibold text-white truncate">{pl.name}</span>
+                  <span className="text-xs font-medium text-gag-muted bg-gag-cardHover px-2 py-0.5 rounded-full shrink-0">
                     {playlistSounds.length}
                   </span>
                 </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => onDeletePlaylist(pl.id)}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-gag-muted hover:text-gag-red hover:bg-gag-red/10 transition-all"
-                    title="Delete playlist"
-                  >
-                    🗑️
-                  </button>
-                  <button
-                    onClick={() => {
-                      setExpandedId(isExpanded ? null : pl.id);
-                      setAddingToPlaylistId(null);
-                    }}
-                    className={`text-gag-muted text-sm transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
-                  >
-                    ▼
-                  </button>
-                </div>
+                <button
+                  onClick={() => onDeletePlaylist(pl.id)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-gag-subtle hover:text-gag-red hover:bg-gag-cardHover transition"
+                  title="Delete playlist"
+                >
+                  <TrashIcon size={16} />
+                </button>
+                <button
+                  onClick={() => {
+                    setExpandedId(isExpanded ? null : pl.id);
+                    setAddingToPlaylistId(null);
+                  }}
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center text-gag-muted hover:text-white hover:bg-gag-cardHover transition ${isExpanded ? 'rotate-180' : ''}`}
+                >
+                  <ChevronDownIcon size={18} />
+                </button>
               </div>
 
-              {/* Expanded */}
               {isExpanded && (
                 <div className="border-t border-gag-border p-4">
                   {playlistSounds.length === 0 && addingToPlaylistId !== pl.id && (
-                    <p className="text-gag-muted text-sm font-semibold text-center py-6">
-                      Empty playlist — add sounds below 👇
+                    <p className="text-gag-muted text-sm text-center py-5">
+                      This playlist is empty. Add some sounds below.
                     </p>
                   )}
 
                   {playlistSounds.length > 0 && (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 mb-4">
-                      {playlistSounds.map((sound, i) => (
+                    <div className="space-y-0.5 mb-3">
+                      {playlistSounds.map((sound) => (
                         <SoundRow
                           key={sound.id}
                           sound={sound}
@@ -264,13 +250,11 @@ const PlaylistView = ({
                           onRemoveFromPlaylist={onRemoveFromPlaylist}
                           canDelete={sound.ownerId != null && sound.ownerId === currentUserId}
                           onDeleteSound={onDeleteSound}
-                          gradient={cardGradients[i % cardGradients.length]}
                         />
                       ))}
                     </div>
                   )}
 
-                  {/* Add sound section */}
                   <div className="border-t border-gag-border pt-3">
                     {addingToPlaylistId === pl.id ? (
                       <div className="space-y-2">
@@ -278,30 +262,31 @@ const PlaylistView = ({
                           type="text"
                           value={addSoundSearch}
                           onChange={(e) => setAddSoundSearch(e.target.value)}
-                          placeholder="🔍 Search sounds to add..."
+                          placeholder="Search sounds to add"
                           autoFocus
-                          className="w-full px-3 py-2 rounded-lg bg-gag-bg border border-gag-border text-white text-xs
-                                     font-semibold placeholder-gag-muted/50 focus:outline-none focus:border-gag-accent transition-all"
+                          className="w-full px-3 py-2 rounded-lg bg-gag-bg border border-gag-border text-white text-sm
+                                     placeholder-gag-subtle focus:outline-none focus:border-gag-accent transition"
                         />
-                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 max-h-60 overflow-y-auto">
-                          {filteredAddSounds.map((s, i) => (
+                        <div className="max-h-64 overflow-y-auto space-y-0.5 pt-1">
+                          {filteredAddSounds.map((s) => (
                             <button
                               key={s.id}
                               onClick={() => onAddToPlaylist(pl.id, s.id)}
-                              className={`rounded-xl bg-gradient-to-br ${cardGradients[i % cardGradients.length]}
-                                         p-3 flex flex-col items-center justify-center cursor-pointer
-                                         hover:scale-105 hover:shadow-lg transition-all`}
+                              className="w-full flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-white/[0.05] transition group text-left"
                             >
-                              <span className="text-2xl">{s.emoji}</span>
-                              <span className="text-white text-[9px] font-bold mt-1 truncate w-full text-center">
-                                {s.name}
+                              <span className="w-9 h-9 shrink-0 rounded-lg bg-white/[0.04] border border-white/[0.07] flex items-center justify-center text-lg">
+                                {s.emoji}
+                              </span>
+                              <span className="flex-1 min-w-0 text-sm text-white truncate">{s.name}</span>
+                              <span className="shrink-0 flex items-center gap-1 text-xs font-semibold text-gag-accent opacity-0 group-hover:opacity-100 transition">
+                                <PlusIcon size={14} /> Add
                               </span>
                             </button>
                           ))}
                         </div>
                         {filteredAddSounds.length === 0 && (
-                          <p className="text-gag-muted text-xs font-semibold py-2 text-center">
-                            {addSoundSearch ? 'No matching sounds' : 'All sounds added! 🎉'}
+                          <p className="text-gag-muted text-xs py-2 text-center">
+                            {addSoundSearch ? 'No matching sounds' : 'All sounds already added.'}
                           </p>
                         )}
                         <button
@@ -309,7 +294,7 @@ const PlaylistView = ({
                             setAddingToPlaylistId(null);
                             setAddSoundSearch('');
                           }}
-                          className="text-xs text-gag-muted hover:text-white font-bold transition-colors"
+                          className="text-xs text-gag-muted hover:text-white font-semibold transition"
                         >
                           Done
                         </button>
@@ -317,9 +302,9 @@ const PlaylistView = ({
                     ) : (
                       <button
                         onClick={() => setAddingToPlaylistId(pl.id)}
-                        className="text-sm font-bold text-gag-green hover:text-gag-green/80 hover:underline transition-colors"
+                        className="flex items-center gap-1.5 text-sm font-semibold text-gag-accent hover:text-gag-accentHover transition"
                       >
-                        + Add sound
+                        <PlusIcon size={16} /> Add sounds
                       </button>
                     )}
                   </div>

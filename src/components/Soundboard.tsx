@@ -2,24 +2,30 @@ import { useEffect, useState } from 'react';
 import SoundRow from './SoundRow';
 import UploadSound from './UploadSound';
 import PlaylistView from './PlaylistView';
+import Logo from './Logo';
 import * as api from '../api';
 import { ApiError } from '../api';
 import { useAuth } from '../context/AuthContext';
 import type { Playlist, Sound } from '../types';
+import {
+  SoundsIcon,
+  UploadIcon,
+  PlaylistIcon,
+  SearchIcon,
+  PlayIcon,
+  PauseIcon,
+  NextIcon,
+  ReplayIcon,
+  LogOutIcon,
+} from './icons';
 
 type View = 'sounds' | 'upload' | 'playlists';
 type Toast = { message: string; kind: 'error' | 'success' };
 
-const cardGradients = [
-  'from-rose-600 to-orange-500',
-  'from-violet-600 to-indigo-500',
-  'from-emerald-600 to-teal-500',
-  'from-amber-500 to-yellow-400',
-  'from-cyan-500 to-blue-500',
-  'from-pink-600 to-rose-500',
-  'from-indigo-500 to-purple-600',
-  'from-orange-500 to-red-500',
-  'from-teal-500 to-green-500',
+const navItems: { key: View; label: string; Icon: typeof SoundsIcon }[] = [
+  { key: 'sounds', label: 'Sounds', Icon: SoundsIcon },
+  { key: 'upload', label: 'Upload', Icon: UploadIcon },
+  { key: 'playlists', label: 'Playlists', Icon: PlaylistIcon },
 ];
 
 const Soundboard = () => {
@@ -39,7 +45,6 @@ const Soundboard = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioMap] = useState(() => new Map<number, HTMLAudioElement>());
 
-  // Initial data load.
   useEffect(() => {
     let active = true;
     (async () => {
@@ -50,7 +55,7 @@ const Soundboard = () => {
           setPlaylists(p);
         }
       } catch (err) {
-        if (active) setLoadError(err instanceof ApiError ? err.message : 'Failed to load');
+        if (active) setLoadError(err instanceof ApiError ? err.message : 'Failed to load data');
       } finally {
         if (active) setLoading(false);
       }
@@ -60,7 +65,6 @@ const Soundboard = () => {
     };
   }, []);
 
-  // Auto-dismiss toasts.
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 3200);
@@ -68,7 +72,10 @@ const Soundboard = () => {
   }, [toast]);
 
   const showError = (err: unknown) =>
-    setToast({ message: err instanceof ApiError ? err.message : 'Something broke 💀', kind: 'error' });
+    setToast({
+      message: err instanceof ApiError ? err.message : 'Something went wrong.',
+      kind: 'error',
+    });
 
   const upsertSound = (updated: Sound) =>
     setSounds((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
@@ -78,7 +85,7 @@ const Soundboard = () => {
 
   const playSound = (sound: Sound) => {
     if (!sound.url) {
-      setToast({ message: 'No audio available for this one 🤷', kind: 'error' });
+      setToast({ message: 'No audio available for this sound.', kind: 'error' });
       return;
     }
     if (currentSound !== null) {
@@ -101,7 +108,7 @@ const Soundboard = () => {
     audio.play().catch(() => {
       setCurrentSound(null);
       setIsPlaying(false);
-      setToast({ message: 'Could not play that sound 😬', kind: 'error' });
+      setToast({ message: 'Could not play this sound.', kind: 'error' });
     });
     audio.onended = () => setIsPlaying(false);
   };
@@ -141,7 +148,7 @@ const Soundboard = () => {
   const handleUpload = (newSound: Sound) => {
     setSounds((prev) => [...prev, newSound]);
     setView('sounds');
-    setToast({ message: `"${newSound.name}" uploaded! LFG 🚀`, kind: 'success' });
+    setToast({ message: `"${newSound.name}" uploaded.`, kind: 'success' });
   };
 
   const handleDeleteSound = async (id: number) => {
@@ -151,7 +158,7 @@ const Soundboard = () => {
       setPlaylists((prev) =>
         prev.map((p) => ({ ...p, soundIds: p.soundIds.filter((sid) => sid !== id) })),
       );
-      setToast({ message: 'Sound deleted 🗑️', kind: 'success' });
+      setToast({ message: 'Sound deleted.', kind: 'success' });
     } catch (err) {
       showError(err);
     }
@@ -195,221 +202,266 @@ const Soundboard = () => {
   const filteredSounds = sounds.filter((s) =>
     s.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+  const pageTitle = view === 'sounds' ? 'Sounds' : view === 'upload' ? 'Upload' : 'Playlists';
 
-  const navItems: { key: View; emoji: string; label: string }[] = [
-    { key: 'sounds', emoji: '🔊', label: 'Sounds' },
-    { key: 'upload', emoji: '⬆️', label: 'Upload' },
-    { key: 'playlists', emoji: '📋', label: 'Playlists' },
-  ];
-
-  return (
-    <div className="min-h-screen bg-gag-bg text-gag-text font-body flex flex-col">
-      {/* Top Navigation Bar */}
-      <nav className="sticky top-0 z-50 bg-gag-nav border-b border-gag-border">
-        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between h-14 gap-2">
-          <div className="flex items-center gap-1">
-            {navItems.map((item) => (
-              <button
-                key={item.key}
-                onClick={() => setView(item.key)}
-                className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-bold text-sm transition-all
-                  ${view === item.key
-                    ? 'bg-gag-accent text-white shadow-lg shadow-gag-accent/30'
-                    : 'text-gag-muted hover:text-white hover:bg-gag-card'}`}
-              >
-                <span className="text-base">{item.emoji}</span>
-                <span className="hidden sm:inline">{item.label}</span>
-              </button>
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className="flex flex-col items-center justify-center py-32 text-gag-muted">
+          <div className="w-8 h-8 border-2 border-gag-border border-t-gag-accent rounded-full animate-spin" />
+          <p className="mt-4 text-sm font-medium">Loading your library…</p>
+        </div>
+      );
+    }
+    if (loadError) {
+      return (
+        <div className="max-w-md mx-auto text-center py-24">
+          <h2 className="text-lg font-semibold text-white">Couldn't reach the server</h2>
+          <p className="text-gag-muted text-sm mt-2">{loadError}</p>
+        </div>
+      );
+    }
+    if (view === 'sounds') {
+      return filteredSounds.length === 0 ? (
+        <div className="text-center py-28">
+          <h2 className="text-lg font-semibold text-white">No sounds found</h2>
+          <p className="text-gag-muted text-sm mt-2">
+            {searchQuery ? `Nothing matches "${searchQuery}".` : 'Upload one to get started.'}
+          </p>
+        </div>
+      ) : (
+        <div className="max-w-4xl">
+          <div className="flex items-baseline justify-between px-2 mb-2">
+            <h2 className="text-sm font-semibold text-white">All sounds</h2>
+            <span className="text-xs text-gag-subtle">{filteredSounds.length} total</span>
+          </div>
+          <div className="space-y-0.5">
+            {filteredSounds.map((sound) => (
+              <SoundRow
+                key={sound.id}
+                sound={sound}
+                isPlaying={currentSound === sound.id}
+                onPlay={() => playSound(sound)}
+                onLike={() => handleLike(sound)}
+                onDislike={() => handleDislike(sound)}
+                playlists={playlists}
+                onAddToPlaylist={handleAddToPlaylist}
+                canDelete={sound.ownerId != null && sound.ownerId === user?.id}
+                onDeleteSound={handleDeleteSound}
+              />
             ))}
           </div>
+        </div>
+      );
+    }
+    if (view === 'upload') {
+      return <UploadSound onUpload={handleUpload} onError={showError} />;
+    }
+    return (
+      <PlaylistView
+        sounds={sounds}
+        playlists={playlists}
+        currentSoundId={currentSound}
+        currentUserId={user?.id ?? null}
+        onPlaySound={playSound}
+        onLike={handleLike}
+        onDislike={handleDislike}
+        onAddToPlaylist={handleAddToPlaylist}
+        onRemoveFromPlaylist={handleRemoveFromPlaylist}
+        onCreatePlaylist={handleCreatePlaylist}
+        onDeletePlaylist={handleDeletePlaylist}
+        onDeleteSound={handleDeleteSound}
+      />
+    );
+  };
 
-          {view === 'sounds' && (
-            <div className="flex-1 max-w-sm">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="🔍 Search sounds..."
-                className="w-full px-4 py-2 rounded-full bg-gag-card border border-gag-border text-white text-sm
-                           font-semibold placeholder-gag-muted/60 focus:outline-none focus:border-gag-accent transition-all"
-              />
-            </div>
-          )}
-
-          {/* User menu */}
-          <div className="relative">
+  return (
+    <div className="h-screen flex overflow-hidden text-gag-text">
+      {/* Sidebar (desktop) */}
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-gag-nav/60 backdrop-blur-xl border-r border-white/[0.06]">
+        <div className="px-5 py-5">
+          <Logo />
+        </div>
+        <nav className="px-3 space-y-1">
+          {navItems.map(({ key, label, Icon }) => (
             <button
-              onClick={() => setMenuOpen((o) => !o)}
-              className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-gag-card border border-gag-border
-                         hover:border-gag-accent/50 transition-all"
+              key={key}
+              onClick={() => setView(key)}
+              className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition
+                ${view === key ? 'bg-white/[0.06] text-white' : 'text-gag-muted hover:text-white hover:bg-white/[0.03]'}`}
             >
-              <span className="w-7 h-7 rounded-full bg-gag-accent flex items-center justify-center text-sm font-extrabold text-white">
-                {(user?.displayName?.[0] ?? '?').toUpperCase()}
-              </span>
-              <span className="hidden sm:inline text-xs font-bold text-white max-w-[90px] truncate">
-                {user?.displayName}
-              </span>
-            </button>
-            {menuOpen && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-0 mt-2 w-52 bg-[#282828] border border-[#3e3e3e] rounded-xl shadow-2xl py-2 z-50 animate-fade-in">
-                  <div className="px-4 py-2 border-b border-[#3e3e3e]">
-                    <p className="text-xs text-gag-muted font-semibold">Signed in as</p>
-                    <p className="text-sm text-white font-bold truncate">{user?.email}</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      logout();
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm font-bold text-gag-red hover:bg-[#3e3e3e] transition-colors"
-                  >
-                    🚪 Log out
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
-
-      {/* Main Content */}
-      <main className="flex-1 pb-24">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          {loading ? (
-            <div className="text-center py-24">
-              <div className="text-5xl mb-3 animate-pulse-soft">🎧</div>
-              <p className="meme-caption text-xl text-white">Loading sounds...</p>
-            </div>
-          ) : loadError ? (
-            <div className="text-center py-20 bg-gag-card rounded-2xl border border-gag-red/30">
-              <div className="text-5xl mb-3">📡</div>
-              <p className="text-xl font-extrabold font-display text-white mb-1">Couldn't reach the server</p>
-              <p className="text-gag-muted text-sm font-semibold">{loadError}</p>
-            </div>
-          ) : (
-            <>
-              {view === 'sounds' &&
-                (filteredSounds.length === 0 ? (
-                  <div className="text-center py-16">
-                    <div className="text-5xl mb-3">🔍</div>
-                    <p className="meme-caption text-xl text-white">NO RESULTS</p>
-                    <p className="text-gag-muted text-sm font-semibold mt-1">Try a different search term</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-                    {filteredSounds.map((sound, i) => (
-                      <SoundRow
-                        key={sound.id}
-                        sound={sound}
-                        isPlaying={currentSound === sound.id}
-                        onPlay={() => playSound(sound)}
-                        onLike={() => handleLike(sound)}
-                        onDislike={() => handleDislike(sound)}
-                        playlists={playlists}
-                        onAddToPlaylist={handleAddToPlaylist}
-                        canDelete={sound.ownerId != null && sound.ownerId === user?.id}
-                        onDeleteSound={handleDeleteSound}
-                        gradient={cardGradients[i % cardGradients.length]}
-                      />
-                    ))}
-                  </div>
-                ))}
-
-              {view === 'upload' && <UploadSound onUpload={handleUpload} onError={showError} />}
-
-              {view === 'playlists' && (
-                <PlaylistView
-                  sounds={sounds}
-                  playlists={playlists}
-                  currentSoundId={currentSound}
-                  currentUserId={user?.id ?? null}
-                  onPlaySound={playSound}
-                  onLike={handleLike}
-                  onDislike={handleDislike}
-                  onAddToPlaylist={handleAddToPlaylist}
-                  onRemoveFromPlaylist={handleRemoveFromPlaylist}
-                  onCreatePlaylist={handleCreatePlaylist}
-                  onDeletePlaylist={handleDeletePlaylist}
-                  onDeleteSound={handleDeleteSound}
-                />
+              {view === key && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-gag-accent" />
               )}
-            </>
-          )}
+              <Icon size={20} className={view === key ? 'text-gag-accent' : ''} />
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="mt-auto px-5 py-4 text-xs text-gag-subtle">
+          {sounds.length} sounds · {playlists.length} playlists
         </div>
-      </main>
+      </aside>
+
+      {/* Main column */}
+      <div className="flex-1 flex flex-col min-w-0 h-screen">
+        {/* Header */}
+        <header className="relative z-30 shrink-0 bg-gag-nav/50 backdrop-blur-xl border-b border-white/[0.06]">
+          <div className="flex items-center gap-3 h-16 px-4 sm:px-6">
+            <div className="lg:hidden">
+              <Logo showWordmark={false} size={30} />
+            </div>
+
+            {view === 'sounds' ? (
+              <div className="relative flex-1 max-w-md">
+                <SearchIcon
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gag-subtle pointer-events-none"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search sounds"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-gag-card border border-gag-border text-white text-sm
+                             placeholder-gag-subtle focus:outline-none focus:border-gag-accent transition"
+                />
+              </div>
+            ) : (
+              <h1 className="text-lg font-bold text-white">{pageTitle}</h1>
+            )}
+
+            {/* Account menu */}
+            <div className="relative ml-auto">
+              <button
+                onClick={() => setMenuOpen((o) => !o)}
+                className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-gag-card border border-gag-border hover:border-gag-subtle transition"
+              >
+                <span className="w-7 h-7 rounded-full bg-gag-accent flex items-center justify-center text-sm font-bold text-white">
+                  {(user?.displayName?.[0] ?? '?').toUpperCase()}
+                </span>
+                <span className="hidden sm:inline text-sm font-semibold text-white max-w-[120px] truncate">
+                  {user?.displayName}
+                </span>
+              </button>
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-56 bg-gag-card border border-gag-border rounded-xl shadow-pop py-1.5 z-50 animate-scale-in origin-top-right">
+                    <div className="px-4 py-2.5 border-b border-gag-border">
+                      <p className="text-xs text-gag-muted">Signed in as</p>
+                      <p className="text-sm text-white font-semibold truncate">{user?.email}</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        logout();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-gag-muted hover:text-white hover:bg-gag-cardHover transition"
+                    >
+                      <LogOutIcon size={17} />
+                      Log out
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* Scrollable content */}
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+          <div className="max-w-6xl mx-auto">{renderContent()}</div>
+        </main>
+
+        {/* Now playing bar */}
+        {currentlyPlaying && (
+          <div className="shrink-0 bg-gag-nav/70 backdrop-blur-xl border-t border-white/[0.06] animate-slide-up">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`relative w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 overflow-hidden border
+                    ${isPlaying ? 'border-gag-accent/40 bg-gag-accent/10' : 'border-white/[0.08] bg-white/[0.04]'}`}
+                >
+                  {currentlyPlaying.emoji}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-semibold text-white text-sm truncate">
+                    {currentlyPlaying.name}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    {isPlaying && (
+                      <span className="flex items-end gap-[2px] h-3">
+                        {[0, 0.15, 0.3].map((d) => (
+                          <span
+                            key={d}
+                            className="w-[3px] bg-gag-accent rounded-full animate-wave"
+                            style={{ animationDelay: `${d}s` }}
+                          />
+                        ))}
+                      </span>
+                    )}
+                    <span className="text-xs text-gag-muted">
+                      {isPlaying ? 'Now playing' : 'Paused'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={handleReplay}
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-white hover:bg-gag-cardHover transition"
+                  title="Replay"
+                >
+                  <ReplayIcon size={18} />
+                </button>
+                <button
+                  onClick={() => (isPlaying ? null : handleReplay())}
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-white text-black hover:scale-105 active:scale-95 transition disabled:bg-gag-accent disabled:text-black"
+                  disabled={isPlaying}
+                  title={isPlaying ? 'Playing' : 'Play'}
+                >
+                  {isPlaying ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+                </button>
+                <button
+                  onClick={handlePlayNext}
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-white hover:bg-gag-cardHover transition"
+                  title="Next"
+                >
+                  <NextIcon size={18} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Mobile bottom navigation */}
+        <nav className="lg:hidden shrink-0 bg-gag-nav/70 backdrop-blur-xl border-t border-white/[0.06] flex">
+          {navItems.map(({ key, label, Icon }) => (
+            <button
+              key={key}
+              onClick={() => setView(key)}
+              className={`flex-1 flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition
+                ${view === key ? 'text-gag-accent' : 'text-gag-muted'}`}
+            >
+              <Icon size={21} />
+              {label}
+            </button>
+          ))}
+        </nav>
+      </div>
 
       {/* Toast */}
       {toast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-[300] animate-bounce-in">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[300] animate-slide-up">
           <div
-            className={`px-5 py-3 rounded-xl font-bold text-sm shadow-2xl border
+            className={`px-4 py-2.5 rounded-lg font-medium text-sm shadow-pop border
               ${toast.kind === 'error'
-                ? 'bg-gag-red/15 border-gag-red/40 text-gag-red'
-                : 'bg-gag-green/15 border-gag-green/40 text-gag-green'}`}
+                ? 'bg-gag-card border-gag-red/40 text-gag-red'
+                : 'bg-gag-card border-gag-accent/40 text-gag-accent'}`}
           >
             {toast.message}
-          </div>
-        </div>
-      )}
-
-      {/* Now Playing Bar */}
-      {currentlyPlaying && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-gag-nav/95 backdrop-blur-xl border-t border-gag-border">
-          <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl transition-all duration-300
-                  ${isPlaying ? 'bg-gag-accent animate-pulse shadow-lg shadow-gag-accent/40' : 'bg-gag-card border border-gag-border'}`}
-              >
-                {currentlyPlaying.emoji}
-              </div>
-              <div>
-                <div className="font-extrabold text-white text-sm font-display">{currentlyPlaying.name}</div>
-                <div className={`text-[10px] font-bold ${isPlaying ? 'text-gag-green' : 'text-gag-muted'}`}>
-                  {isPlaying ? '🎶 NOW PLAYING' : '⏸️ Paused'}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleReplay}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-white hover:bg-gag-card transition-all active:scale-90"
-                title="Replay"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </button>
-              <button
-                onClick={() => (isPlaying ? null : handleReplay())}
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all
-                  ${isPlaying ? 'bg-gag-accent text-white cursor-default shadow-lg shadow-gag-accent/40' : 'bg-white text-black hover:scale-110 active:scale-90'}`}
-                disabled={isPlaying}
-              >
-                {isPlaying ? (
-                  <div className="flex gap-1">
-                    <div className="w-1 h-4 bg-white rounded-sm" />
-                    <div className="w-1 h-4 bg-white rounded-sm" />
-                  </div>
-                ) : (
-                  <svg className="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M5 4a1 1 0 011.707-.707l8 8a1 1 0 010 1.414l-8 8A1 1 0 015 20V4z" />
-                  </svg>
-                )}
-              </button>
-              <button
-                onClick={handlePlayNext}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-gag-muted hover:text-white hover:bg-gag-card transition-all active:scale-90"
-                title="Play Next"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0010 6v2.798l-5.445-3.63z" />
-                </svg>
-              </button>
-            </div>
           </div>
         </div>
       )}

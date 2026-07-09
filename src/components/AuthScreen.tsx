@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { useAuth } from '../context/AuthContext';
+import Logo from './Logo';
 
 type Mode = 'login' | 'register';
 
@@ -24,126 +25,105 @@ const AuthScreen = () => {
     e.preventDefault();
     setError('');
     if (!email.trim() || !password) {
-      setError('Fill in your email and password, fam 📝');
+      setError('Please enter your email and password.');
       return;
     }
     if (isRegister && !displayName.trim()) {
-      setError('Pick a display name 😎');
+      setError('Please choose a display name.');
       return;
     }
     if (password.length < 6) {
-      setError('Password needs at least 6 characters 🔒');
+      setError('Password must be at least 6 characters.');
       return;
     }
-
     setBusy(true);
     try {
       if (isRegister) await register(email.trim(), displayName.trim(), password);
       else await login(email.trim(), password);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something broke 💀');
+      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setBusy(false);
     }
   };
 
+  const input =
+    'w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-sm ' +
+    'placeholder-gag-subtle focus:outline-none focus:border-gag-accent/70 focus:ring-2 focus:ring-gag-accent/20 transition';
+
   return (
-    <div className="min-h-screen bg-gag-bg text-gag-text font-body flex flex-col items-center justify-center px-4">
-      <div className="text-center mb-8">
-        <div className="text-6xl mb-3 animate-bounce-in">🔊</div>
-        <h1 className="meme-caption text-4xl sm:text-5xl text-white">MemeBoard</h1>
-        <p className="text-gag-muted font-bold mt-2">The Spotify of meme sounds 🎧</p>
-      </div>
+    <div className="min-h-screen flex flex-col text-gag-text">
+      <header className="px-6 py-5">
+        <Logo />
+      </header>
 
-      <div className="w-full max-w-sm rounded-2xl bg-gag-card border border-gag-border p-7 shadow-2xl animate-fade-in">
-        {/* Mode toggle */}
-        <div className="flex bg-gag-bg rounded-full p-1 mb-6 border border-gag-border">
-          {(['login', 'register'] as Mode[]).map((m) => (
-            <button
-              key={m}
-              onClick={() => switchMode(m)}
-              className={`flex-1 py-2 rounded-full text-sm font-extrabold transition-all
-                ${mode === m ? 'bg-gag-accent text-white shadow-lg shadow-gag-accent/30' : 'text-gag-muted hover:text-white'}`}
-            >
-              {m === 'login' ? 'Log In' : 'Sign Up'}
-            </button>
-          ))}
+      <div className="flex-1 flex items-center justify-center px-4 pb-20">
+        <div className="w-full max-w-[380px]">
+          <div className="text-center mb-7">
+            <h1 className="text-[26px] font-bold text-white tracking-tight">
+              {isRegister ? 'Create your account' : 'Welcome back'}
+            </h1>
+            <p className="text-gag-muted text-sm mt-2">
+              {isRegister ? 'Every meme sound, one click away.' : 'Log in to your soundboard.'}
+            </p>
+          </div>
+
+          <div className="relative">
+            <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-white/[0.08] to-transparent pointer-events-none" />
+            <div className="relative rounded-2xl bg-gag-card backdrop-blur-xl border border-gag-border p-6 shadow-pop">
+              {/* segmented toggle */}
+              <div className="flex p-1 mb-5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                {(['login', 'register'] as Mode[]).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => switchMode(m)}
+                    className={`flex-1 py-2 rounded-lg text-[13px] font-semibold transition
+                      ${mode === m ? 'bg-white/[0.08] text-white shadow-card' : 'text-gag-muted hover:text-white'}`}
+                  >
+                    {m === 'login' ? 'Log in' : 'Sign up'}
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                {isRegister && (
+                  <div>
+                    <label className="block text-xs font-medium text-gag-muted mb-1.5">Display name</label>
+                    <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your name" className={input} />
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs font-medium text-gag-muted mb-1.5">Email</label>
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className={input} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gag-muted mb-1.5">Password</label>
+                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete={isRegister ? 'new-password' : 'current-password'} className={input} />
+                </div>
+
+                {error && (
+                  <div className="bg-gag-red/10 border border-gag-red/25 rounded-xl px-3.5 py-2.5">
+                    <p className="text-gag-red text-[13px] font-medium">{error}</p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full py-2.5 rounded-xl font-semibold text-sm text-white bg-gag-accent shadow-glow
+                             hover:bg-gag-accentHover transition disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'}
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <p className="text-center text-gag-subtle text-xs mt-5">
+            No spam, no ads — just sounds.
+          </p>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {isRegister && (
-            <div>
-              <label className="block text-xs font-extrabold text-gag-muted mb-1.5 uppercase tracking-widest">
-                Display Name
-              </label>
-              <input
-                type="text"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="MemeLord42"
-                className="w-full px-4 py-3 rounded-xl bg-gag-bg border border-gag-border text-white
-                           font-bold placeholder-gag-muted/40 focus:outline-none focus:border-gag-accent transition-all"
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-extrabold text-gag-muted mb-1.5 uppercase tracking-widest">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              className="w-full px-4 py-3 rounded-xl bg-gag-bg border border-gag-border text-white
-                         font-bold placeholder-gag-muted/40 focus:outline-none focus:border-gag-accent transition-all"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-extrabold text-gag-muted mb-1.5 uppercase tracking-widest">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete={isRegister ? 'new-password' : 'current-password'}
-              className="w-full px-4 py-3 rounded-xl bg-gag-bg border border-gag-border text-white
-                         font-bold placeholder-gag-muted/40 focus:outline-none focus:border-gag-accent transition-all"
-            />
-          </div>
-
-          {error && (
-            <div className="bg-gag-red/10 border border-gag-red/30 rounded-xl px-4 py-3">
-              <p className="text-gag-red text-sm font-bold">{error}</p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full py-3.5 rounded-xl font-extrabold text-lg tracking-wide bg-gag-accent text-white
-                       shadow-lg shadow-gag-accent/25 hover:bg-gag-accent/80 hover:scale-[1.02]
-                       active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {busy ? '⏳ Hold up...' : isRegister ? '🚀 Create Account' : '🔥 Log In'}
-          </button>
-        </form>
       </div>
-
-      <p className="text-gag-muted/60 text-xs font-semibold mt-6">
-        {isRegister ? 'Already got an account?' : 'New here?'}{' '}
-        <button
-          onClick={() => switchMode(isRegister ? 'login' : 'register')}
-          className="text-gag-accent font-bold hover:underline"
-        >
-          {isRegister ? 'Log in' : 'Sign up'}
-        </button>
-      </p>
     </div>
   );
 };

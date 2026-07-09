@@ -1,62 +1,77 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&display=swap');
+@config "../tailwind.config.js";
+
+:root {
+  color-scheme: dark;
+}
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   padding: 0;
+}
+
+body {
   min-height: 100vh;
-  font-family: 'Nunito', sans-serif;
-  background: #0b0b0b;
-  color: #e8e8e8;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #e7e8ec;
+  letter-spacing: -0.011em;
+  background:
+    radial-gradient(1000px 540px at 15% -8%, rgba(59, 130, 246, 0.12), transparent 62%),
+    radial-gradient(760px 480px at 92% -6%, rgba(59, 130, 246, 0.06), transparent 55%),
+    #0a0b0e;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Fredoka', sans-serif;
-  color: #ffffff;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin: 0;
 }
 
-/* Meme caption font — Impact style, white text */
-.meme-caption {
-  font-family: Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #ffffff;
-  -webkit-text-stroke: 1px rgba(0,0,0,0.4);
-  paint-order: stroke fill;
-}
-
-/* Labels and form text */
-label {
-  color: #888888;
-}
-
-input, textarea, select {
-  color: #e8e8e8;
-}
-
-input::placeholder, textarea::placeholder {
-  color: rgba(136, 136, 136, 0.5);
-}
-
+input,
+textarea,
+select,
 button {
-  color: #e8e8e8;
+  font-family: inherit;
 }
 
-/* Scrollbar styling */
+input::placeholder,
+textarea::placeholder {
+  color: #565b66;
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.32);
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #111;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: rgba(255, 255, 255, 0.18);
+  background-clip: content-box;
 }

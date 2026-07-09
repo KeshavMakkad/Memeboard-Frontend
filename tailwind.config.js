@@ -1,74 +1,55 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Fredoka"', 'sans-serif'],
-        body: ['"Nunito"', 'sans-serif'],
+        display: ['"Inter"', 'system-ui', 'sans-serif'],
+        body: ['"Inter"', 'system-ui', 'sans-serif'],
       },
       colors: {
         gag: {
-          bg: '#0b0b0b',
-          card: '#1a1a1a',
-          cardHover: '#222222',
-          nav: '#111111',
-          border: '#2a2a2a',
-          text: '#e8e8e8',
-          muted: '#888888',
-          blue: '#0098f8',
-          green: '#2ecc71',
-          orange: '#ff6600',
-          red: '#e74c3c',
-          yellow: '#f1c40f',
-          pink: '#ff69b4',
-          accent: '#0098f8',
+          bg: '#0a0b0e',                       // base (cool near-black)
+          card: 'rgba(255,255,255,0.035)',     // glass panel
+          cardHover: 'rgba(255,255,255,0.065)',
+          nav: '#0b0c10',                       // solid, used with opacity utils
+          border: 'rgba(255,255,255,0.08)',     // hairline
+          borderStrong: 'rgba(255,255,255,0.14)',
+          text: '#e7e8ec',
+          muted: '#8b909b',
+          subtle: '#565b66',
+          accent: '#3b82f6',                    // electric blue
+          accentHover: '#5a9bff',
+          accent2: '#22d3ee',                   // cyan (gradient partner)
+          green: '#34d399',
+          red: '#fb7185',
+          amber: '#fbbf24',
         },
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(0,0,0,0.4)',
+        lift: '0 20px 50px -18px rgba(0,0,0,0.8)',
+        pop: '0 24px 60px -16px rgba(0,0,0,0.75)',
+        glow: '0 6px 30px -6px rgba(59,130,246,0.55)',
       },
       animation: {
-        'fade-in': 'fadeIn 0.3s ease-out',
-        'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
-        'glow': 'glow 1.5s ease-in-out infinite',
-        'ripple': 'ripple 1.5s ease-out infinite',
+        'fade-in': 'fadeIn 0.25s ease-out',
+        'scale-in': 'scaleIn 0.18s cubic-bezier(0.16,1,0.3,1)',
+        'slide-up': 'slideUp 0.3s cubic-bezier(0.16,1,0.3,1)',
         'wave': 'wave 1s ease-in-out infinite',
-        'bounce-in': 'bounceIn 0.4s cubic-bezier(0.68,-0.55,0.27,1.55)',
-        'pop': 'pop 0.2s ease-out',
+        'spin-slow': 'spin 0.8s linear infinite',
       },
       keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0', transform: 'translateY(8px)' },
+        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        scaleIn: {
+          '0%': { opacity: '0', transform: 'scale(0.97)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        slideUp: {
+          '0%': { opacity: '0', transform: 'translateY(12px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        pulseSoft: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.7' },
-        },
-        glow: {
-          '0%, 100%': { boxShadow: '0 0 15px rgba(0, 152, 248, 0.3)' },
-          '50%': { boxShadow: '0 0 30px rgba(0, 152, 248, 0.5)' },
-        },
-        ripple: {
-          '0%': { width: '20px', height: '20px', opacity: '0.8' },
-          '100%': { width: '200px', height: '200px', opacity: '0' },
-        },
-        wave: {
-          '0%, 100%': { height: '50%' },
-          '50%': { height: '100%' },
-        },
-        bounceIn: {
-          '0%': { transform: 'scale(0.3)', opacity: '0' },
-          '50%': { transform: 'scale(1.05)' },
-          '70%': { transform: 'scale(0.95)' },
-          '100%': { transform: 'scale(1)', opacity: '1' },
-        },
-        pop: {
-          '0%': { transform: 'scale(0.95)' },
-          '50%': { transform: 'scale(1.05)' },
-          '100%': { transform: 'scale(1)' },
-        },
+        wave: { '0%,100%': { height: '30%' }, '50%': { height: '100%' } },
       },
     },
   },
