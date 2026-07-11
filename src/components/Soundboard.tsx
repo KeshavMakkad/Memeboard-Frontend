@@ -7,7 +7,8 @@ import * as api from '../api';
 import { ApiError } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import type { Playlist, Sound } from '../types';
+import type { Playlist, Sound, UserStats } from '../types';
+import { formatCount, pluralPlays } from '../utils/format';
 import {
   SoundsIcon,
   UploadIcon,
@@ -45,6 +46,7 @@ const Soundboard = () => {
   const [view, setView] = useState<View>('sounds');
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [stats, setStats] = useState<UserStats | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
 
   const [currentSound, setCurrentSound] = useState<number | null>(null);
@@ -56,6 +58,15 @@ const Soundboard = () => {
       .listRecommendations(6)
       .then(setRecommended)
       .catch(() => setRecommended([]));
+  };
+
+  // Load listening stats lazily, the moment the account menu is opened.
+  const toggleAccountMenu = () => {
+    setMenuOpen((open) => {
+      const next = !open;
+      if (next) api.fetchStats().then(setStats).catch(() => setStats(null));
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -98,6 +109,13 @@ const Soundboard = () => {
   const upsertSound = (updated: Sound) =>
     setSounds((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
 
+  // Reflect a recorded play immediately in both lists that can show the sound.
+  const bumpPlayCount = (id: number) => {
+    const inc = (s: Sound) => (s.id === id ? { ...s, playCount: s.playCount + 1 } : s);
+    setSounds((prev) => prev.map(inc));
+    setRecommended((prev) => prev.map(inc));
+  };
+
   const upsertPlaylist = (updated: Playlist) =>
     setPlaylists((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
 
@@ -130,8 +148,14 @@ const Soundboard = () => {
     });
     audio.onended = () => setIsPlaying(false);
 
-    // Log the play (feeds recommendations); best-effort.
-    api.recordPlay(sound.id).then(refreshRecommendations).catch(() => {});
+    // Log the play (feeds recommendations + play counts); best-effort.
+    api
+      .recordPlay(sound.id)
+      .then(() => {
+        bumpPlayCount(sound.id);
+        refreshRecommendations();
+      })
+      .catch(() => {});
   };
 
   const handleDownload = async (sound: Sound) => {
@@ -388,7 +412,7 @@ const Soundboard = () => {
               {/* Account menu */}
               <div className="relative">
               <button
-                onClick={() => setMenuOpen((o) => !o)}
+                onClick={toggleAccountMenu}
                 className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-gag-card border border-gag-border hover:border-gag-subtle transition"
               >
                 <span className="w-7 h-7 rounded-full bg-gag-accent flex items-center justify-center text-sm font-bold text-white">
@@ -406,6 +430,49 @@ const Soundboard = () => {
                       <p className="text-xs text-gag-muted">Signed in as</p>
                       <p className="text-sm text-gag-text font-semibold truncate">{user?.email}</p>
                     </div>
+
+                    {/* Listening activity */}
+                    <div className="px-4 py-3 border-b border-gag-border">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-gag-subtle mb-2">
+                        Your activity
+                      </p>
+                      {stats ? (
+                        <>
+                          <div className="grid grid-cols-3 gap-2 text-center">
+                            {[
+                              { label: 'Plays', value: stats.totalPlays },
+                              { label: 'Sounds', value: stats.uniqueSounds },
+                              { label: 'Likes', value: stats.likesGiven },
+                            ].map((stat) => (
+                              <div key={stat.label} className="rounded-lg bg-gag-fill py-2">
+                                <div className="tnum text-base font-bold text-gag-text leading-none">
+                                  {formatCount(stat.value)}
+                                </div>
+                                <div className="text-[10px] text-gag-subtle mt-1">{stat.label}</div>
+                              </div>
+                            ))}
+                          </div>
+                          {stats.topSounds[0] && (
+                            <div className="mt-2.5 flex items-center gap-2">
+                              <span className="text-base leading-none">
+                                {stats.topSounds[0].sound.emoji}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-medium text-gag-text truncate">
+                                  {stats.topSounds[0].sound.name}
+                                </div>
+                                <div className="text-[10px] text-gag-subtle tnum">
+                                  Your #1 · {pluralPlays(stats.topSounds[0].plays)}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-xs text-gag-subtle">No plays yet — hit play on a sound.</p>
+                      )}
+                    </div>
+
                     <button
                       onClick={() => {
                         setMenuOpen(false);
@@ -456,8 +523,14 @@ const Soundboard = () => {
                         ))}
                       </span>
                     )}
-                    <span className="text-xs text-gag-muted">
+                    <span className="text-xs text-gag-muted tnum">
                       {isPlaying ? 'Now playing' : 'Paused'}
+                      {currentlyPlaying.playCount > 0 &&
+                        ` · ${pluralPlays(currentlyPlaying.playCount)}`}
+                      {currentlyPlaying.listenerCount > 0 &&
+                        ` · ${formatCount(currentlyPlaying.listenerCount)} ${
+                          currentlyPlaying.listenerCount === 1 ? 'listener' : 'listeners'
+                        }`}
                     </span>
                   </div>
                 </div>

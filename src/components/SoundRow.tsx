@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Sound, Playlist } from '../types';
+import { pluralPlays } from '../utils/format';
 import {
   PlayIcon,
   PauseIcon,
@@ -121,8 +122,11 @@ const SoundRow = ({
                 Now playing
               </span>
             ) : (
-              <span className="text-[11px] text-gag-subtle">
+              <span className="text-[11px] text-gag-subtle truncate">
                 {sound.source === 'upload' ? 'Your upload' : 'Meme sound'}
+                {sound.playCount > 0 && (
+                  <span className="tnum"> · {pluralPlays(sound.playCount)}</span>
+                )}
               </span>
             )}
           </div>

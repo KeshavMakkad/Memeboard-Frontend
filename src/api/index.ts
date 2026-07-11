@@ -1,4 +1,4 @@
-import type { Playlist, Sound, User } from '../types';
+import type { Playlist, Sound, User, UserStats } from '../types';
 import { ApiError, apiFetch, setToken } from './client';
 
 export { ApiError, getToken, setToken } from './client';
@@ -22,6 +22,8 @@ interface RawSound {
   owner_id: number | null;
   likes: number;
   dislikes: number;
+  play_count: number;
+  listener_count: number;
   user_reaction: number;
 }
 
@@ -58,6 +60,8 @@ const mapSound = (r: RawSound): Sound => ({
   ownerId: r.owner_id,
   likes: r.likes,
   dislikes: r.dislikes,
+  playCount: r.play_count,
+  listenerCount: r.listener_count,
   userLiked: r.user_reaction === 1,
   userDisliked: r.user_reaction === -1,
 });
@@ -146,6 +150,28 @@ export async function recordPlay(id: number): Promise<void> {
 export async function listRecommendations(limit = 6): Promise<Sound[]> {
   const raw = await apiFetch<RawSound[]>(`/api/recommendations?limit=${limit}`);
   return raw.map(mapSound);
+}
+
+// --- Stats ---
+
+interface RawUserStats {
+  total_plays: number;
+  unique_sounds: number;
+  sounds_uploaded: number;
+  likes_given: number;
+  top_sounds: { sound: RawSound; plays: number }[];
+}
+
+/** The signed-in user's listening activity (totals + most-played sounds). */
+export async function fetchStats(): Promise<UserStats> {
+  const raw = await apiFetch<RawUserStats>('/api/stats/me');
+  return {
+    totalPlays: raw.total_plays,
+    uniqueSounds: raw.unique_sounds,
+    soundsUploaded: raw.sounds_uploaded,
+    likesGiven: raw.likes_given,
+    topSounds: raw.top_sounds.map((t) => ({ sound: mapSound(t.sound), plays: t.plays })),
+  };
 }
 
 /** Fetch a sound's audio and save it to the device for offline use. */
