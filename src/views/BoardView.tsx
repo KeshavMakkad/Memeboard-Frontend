@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import * as api from '../api';
 import { ApiError } from '../api';
+import UploadModal from '../components/modals/UploadModal';
+import SoundMenu from '../components/sound/SoundMenu';
 import SoundPad from '../components/sound/SoundPad';
 import { Button, Chip, EmptyState, Skeleton } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -49,6 +51,7 @@ export default function BoardView() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   useSoundListSync(setItems);
 
   const refreshTags = useCallback(() => {
@@ -129,6 +132,13 @@ export default function BoardView() {
   const searching = Boolean(dq.trim()) || tag !== null;
   const hasMore = sort !== 'mine' && items.length < total;
 
+  const onUploaded = (sound: Sound) => {
+    // Fresh uploads jump the queue; tag counts just changed too.
+    setItems((prev) => [sound, ...prev.filter((s) => s.id !== sound.id)]);
+    setTotal((t) => t + 1);
+    refreshTags();
+  };
+
   return (
     <section aria-label="Sound board" data-testid="board">
       {/* Header */}
@@ -139,21 +149,26 @@ export default function BoardView() {
             {loading ? 'counting…' : `${sort === 'mine' ? visible.length : total} certified bangers`}
           </p>
         </div>
-        <div className="relative w-full sm:w-72">
-          <Search
-            size={16}
-            aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
-          />
-          <input
-            type="search"
-            role="searchbox"
-            aria-label="Search sounds"
-            placeholder="search the archive…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            className="w-full rounded-lg border-2 border-line bg-card py-2 pl-9 pr-3 text-sm placeholder:text-faint focus:border-edge focus:outline-none"
-          />
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+            <Search
+              size={16}
+              aria-hidden
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
+            />
+            <input
+              type="search"
+              role="searchbox"
+              aria-label="Search sounds"
+              placeholder="search the archive…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="w-full rounded-lg border-2 border-line bg-card py-2 pl-9 pr-3 text-sm placeholder:text-faint focus:border-edge focus:outline-none"
+            />
+          </div>
+          <Button variant="volt" onClick={() => setUploading(true)} data-testid="upload-open">
+            <Plus size={16} /> drop a sound
+          </Button>
         </div>
       </div>
 
@@ -241,6 +256,7 @@ export default function BoardView() {
                   setTag(t);
                   setQ('');
                 }}
+                menu={<SoundMenu sound={sound} up />}
               />
             ))}
           </div>
@@ -253,6 +269,8 @@ export default function BoardView() {
           )}
         </>
       )}
+
+      {uploading && <UploadModal onClose={() => setUploading(false)} onUploaded={onUploaded} />}
     </section>
   );
 }
