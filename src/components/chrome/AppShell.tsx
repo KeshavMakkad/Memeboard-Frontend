@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Home, LayoutGrid, LogOut, Moon, Sun } from 'lucide-react';
+import { Home, LayoutGrid, LogOut, Moon, Package, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../Logo';
@@ -9,6 +9,7 @@ import TransportBar from './TransportBar';
 const NAV = [
   { to: '/', label: 'home', icon: Home, end: true },
   { to: '/board', label: 'the board', icon: LayoutGrid, end: false },
+  { to: '/crates', label: 'crates', icon: Package, end: false },
 ];
 
 function ThemeToggle() {
@@ -107,7 +108,8 @@ export default function AppShell() {
       {/* Mobile bottom tabs */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-2 border-t-2 border-line bg-surface md:hidden"
+        style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}
+        className="fixed inset-x-0 bottom-0 z-30 grid h-14 border-t-2 border-line bg-surface md:hidden"
       >
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <NavLink

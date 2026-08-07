@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { Download, FolderPlus, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import * as api from '../../api';
 import { ApiError } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { useSoundStore } from '../../context/SoundStoreContext';
 import { useToast } from '../../context/ToastContext';
 import type { Sound } from '../../types';
+import CratePicker from '../modals/CratePicker';
 import EditSoundModal from '../modals/EditSoundModal';
 import { ConfirmDialog } from '../ui';
 
@@ -22,7 +23,7 @@ export default function SoundMenu({ sound, up = false }: SoundMenuProps) {
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
-  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
+  const [dialog, setDialog] = useState<'edit' | 'delete' | 'crate' | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -92,6 +93,17 @@ export default function SoundMenu({ sound, up = false }: SoundMenuProps) {
             up ? 'bottom-full mb-1' : 'top-full mt-1'
           }`}
         >
+          <button
+            type="button"
+            role="menuitem"
+            className={itemClass}
+            onClick={() => {
+              setOpen(false);
+              setDialog('crate');
+            }}
+          >
+            <FolderPlus size={14} /> add to crate
+          </button>
           {own && (
             <button
               type="button"
@@ -124,6 +136,7 @@ export default function SoundMenu({ sound, up = false }: SoundMenuProps) {
         </div>
       )}
 
+      {dialog === 'crate' && <CratePicker sound={sound} onClose={() => setDialog(null)} />}
       {dialog === 'edit' && <EditSoundModal sound={sound} onClose={() => setDialog(null)} />}
       {dialog === 'delete' && (
         <ConfirmDialog

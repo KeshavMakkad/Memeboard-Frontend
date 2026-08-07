@@ -8,6 +8,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import AuthView from './views/AuthView';
 import BoardView from './views/BoardView';
+import CrateDetailView from './views/CrateDetailView';
+import CratesView from './views/CratesView';
 import HomeView from './views/HomeView';
 
 function Splash() {
@@ -31,6 +33,8 @@ function Gate() {
             <Route element={<AppShell />}>
               <Route index element={<HomeView />} />
               <Route path="/board" element={<BoardView />} />
+              <Route path="/crates" element={<CratesView />} />
+              <Route path="/crates/:id" element={<CrateDetailView />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
