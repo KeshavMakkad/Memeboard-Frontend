@@ -36,7 +36,7 @@ export default function SoundPad({ sound, playing, onFire, onTag, menu }: SoundP
         type="button"
         aria-label={`Play ${sound.name}`}
         onClick={onFire}
-        className="flex min-h-24 w-full flex-col items-start gap-2 text-left"
+        className="mb-2 flex min-h-24 w-full flex-col items-start gap-2 text-left"
       >
         <span aria-hidden className="text-4xl leading-none">
           {sound.emoji}
@@ -60,7 +60,7 @@ export default function SoundPad({ sound, playing, onFire, onTag, menu }: SoundP
       </button>
 
       {sound.tags.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1">
+        <div className="mb-2 flex flex-wrap gap-1">
           {sound.tags.slice(0, 3).map((tag) =>
             onTag ? (
               <button
@@ -89,7 +89,7 @@ export default function SoundPad({ sound, playing, onFire, onTag, menu }: SoundP
         </div>
       )}
 
-      <div className="mt-2 flex items-center gap-1 border-t border-line/60 pt-2">
+      <div className="mt-auto flex items-center gap-1 border-t border-line/60 pt-2">
         <button
           type="button"
           aria-label={sound.userLiked ? `Unlike ${sound.name}` : `Like ${sound.name}`}

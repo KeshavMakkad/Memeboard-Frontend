@@ -24,7 +24,7 @@ function ThemeToggle() {
   );
 }
 
-function UserBlock() {
+function UserBlock({ compact = false }: { compact?: boolean }) {
   const { user, logout } = useAuth();
   if (!user) return null;
   const initial = (user.displayName.trim()[0] ?? '?').toUpperCase();
@@ -36,7 +36,9 @@ function UserBlock() {
       >
         {initial}
       </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-bold">{user.displayName}</span>
+      {!compact && (
+        <span className="min-w-0 flex-1 truncate text-sm font-bold">{user.displayName}</span>
+      )}
       <IconButton label="Log out" data-testid="logout" onClick={logout}>
         <LogOut size={18} />
       </IconButton>
@@ -90,7 +92,7 @@ export default function AppShell() {
         </NavLink>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <UserBlock />
+          <UserBlock compact />
         </div>
       </header>
 

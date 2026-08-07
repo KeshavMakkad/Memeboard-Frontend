@@ -29,6 +29,7 @@
   --t-volt: #ffd60a; /* fire / primary action / playing */
   --t-coral: #ff4d4d; /* love / heat / danger */
   --t-cyan: #29d9ff; /* selection / links / info */
+  --t-cyan-text: #29d9ff; /* cyan that stays readable as body text */
   --t-accent-ink: #131203; /* text on any accent surface */
 }
 
@@ -50,6 +51,7 @@
   --t-volt: #ffd60a;
   --t-coral: #f43b3b;
   --t-cyan: #1fc9ee;
+  --t-cyan-text: #096e88;
   --t-accent-ink: #131203;
 }
 
@@ -72,6 +74,7 @@
   --color-volt: var(--t-volt);
   --color-coral: var(--t-coral);
   --color-cyan: var(--t-cyan);
+  --color-cyan-text: var(--t-cyan-text);
   --color-accent-ink: var(--t-accent-ink);
 
   --color-white: #ffffff;

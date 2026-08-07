@@ -35,7 +35,7 @@ export default function ShelfCard({ sound, reason, playing, onFire }: ShelfCardP
         {sound.name}
       </p>
       <p className="sticker tnum text-faint">{formatCount(sound.playCount)} plays</p>
-      {reason && <p className="sticker mt-1 line-clamp-2 normal-case text-cyan">{reason}</p>}
+      {reason && <p className="sticker mt-1 line-clamp-2 normal-case text-cyan-text">{reason}</p>}
     </div>
   );
 }
