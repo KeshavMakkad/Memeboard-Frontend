@@ -31,6 +31,7 @@
   --t-cyan: #29d9ff; /* selection / links / info */
   --t-cyan-text: #29d9ff; /* cyan that stays readable as body text */
   --t-accent-ink: #131203; /* text on any accent surface */
+  --t-chart: #ffd60a; /* data marks — must hold 3:1 against --t-bg */
 }
 
 :root[data-theme='light'] {
@@ -53,6 +54,7 @@
   --t-cyan: #1fc9ee;
   --t-cyan-text: #096e88;
   --t-accent-ink: #131203;
+  --t-chart: #15161a; /* volt fails contrast on paper; ink bars are the brand */
 }
 
 @theme inline {
@@ -76,6 +78,7 @@
   --color-cyan: var(--t-cyan);
   --color-cyan-text: var(--t-cyan-text);
   --color-accent-ink: var(--t-accent-ink);
+  --color-chart: var(--t-chart);
 
   --color-white: #ffffff;
   --color-black: #000000;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import * as api from '../api';
 import { ApiError } from '../api';
@@ -40,10 +41,12 @@ export default function BoardView() {
   const { user } = useAuth();
   const player = usePlayer();
 
+  // Deep-linkable: /board?tag=sfx&q=bruh (e.g. from the stats page).
+  const [params] = useSearchParams();
   const [sort, setSort] = useState<UiSort>('trending');
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => params.get('q') ?? '');
   const dq = useDebounced(q, 300);
-  const [tag, setTag] = useState<string | null>(null);
+  const [tag, setTag] = useState<string | null>(() => params.get('tag'));
 
   const [tags, setTags] = useState<Tag[] | null>(null);
   const [items, setItems] = useState<Sound[]>([]);

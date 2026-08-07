@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Home, LayoutGrid, LogOut, Moon, Package, Sun } from 'lucide-react';
+import { Activity, Home, LayoutGrid, Library, LogOut, Moon, Package, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../Logo';
@@ -10,6 +10,8 @@ const NAV = [
   { to: '/', label: 'home', icon: Home, end: true },
   { to: '/board', label: 'the board', icon: LayoutGrid, end: false },
   { to: '/crates', label: 'crates', icon: Package, end: false },
+  { to: '/library', label: 'library', icon: Library, end: false },
+  { to: '/stats', label: 'receipts', icon: Activity, end: false },
 ];
 
 function ThemeToggle() {
