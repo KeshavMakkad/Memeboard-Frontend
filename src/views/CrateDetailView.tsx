@@ -15,6 +15,7 @@ import {
   Skeleton,
   inputClass,
 } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import { usePlayer } from '../context/PlayerContext';
 import { useSoundStore } from '../context/SoundStoreContext';
 import { useToast } from '../context/ToastContext';
@@ -27,12 +28,14 @@ export default function CrateDetailView() {
   const crateId = Number(id);
   const navigate = useNavigate();
   const player = usePlayer();
+  const { user } = useAuth();
   const { toast } = useToast();
   const { subscribe } = useSoundStore();
 
   const [crate, setCrate] = useState<Playlist | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
+  const own = user != null && crate?.ownerId === user.id;
 
   useEffect(() => {
     let live = true;
@@ -159,6 +162,7 @@ export default function CrateDetailView() {
               </h1>
               <p className="sticker mt-1 flex items-center gap-2 text-faint">
                 <span className="tnum">{crate.soundIds.length} sounds</span>
+                <span>by {crate.ownerName}</span>
                 {crate.isPrivate && (
                   <span className="flex items-center gap-1">
                     <Lock size={10} aria-hidden /> private
@@ -174,12 +178,16 @@ export default function CrateDetailView() {
               >
                 <Play size={16} /> run it
               </Button>
-              <IconButton label="Rename crate" onClick={() => setDialog('rename')}>
-                <Pencil size={17} />
-              </IconButton>
-              <IconButton label="Delete crate" onClick={() => setDialog('delete')}>
-                <Trash2 size={17} />
-              </IconButton>
+              {own && (
+                <>
+                  <IconButton label="Rename crate" onClick={() => setDialog('rename')}>
+                    <Pencil size={17} />
+                  </IconButton>
+                  <IconButton label="Delete crate" onClick={() => setDialog('delete')}>
+                    <Trash2 size={17} />
+                  </IconButton>
+                </>
+              )}
             </div>
           </div>
 
@@ -209,13 +217,15 @@ export default function CrateDetailView() {
                     onFire={() => fire(sound)}
                     menu={<SoundMenu sound={sound} />}
                     trailing={
-                      <IconButton
-                        label={`Remove ${sound.name} from crate`}
-                        onClick={() => removeFromCrate(sid)}
-                        className="h-7 w-7"
-                      >
-                        <X size={15} />
-                      </IconButton>
+                      own ? (
+                        <IconButton
+                          label={`Remove ${sound.name} from crate`}
+                          onClick={() => removeFromCrate(sid)}
+                          className="h-7 w-7"
+                        >
+                          <X size={15} />
+                        </IconButton>
+                      ) : undefined
                     }
                   />
                 ) : (
@@ -229,13 +239,15 @@ export default function CrateDetailView() {
                     <span className="flex-1 text-sm italic">
                       a sound that got deleted or went private
                     </span>
-                    <IconButton
-                      label="Remove unavailable sound from crate"
-                      onClick={() => removeFromCrate(sid)}
-                      className="h-7 w-7"
-                    >
-                      <X size={15} />
-                    </IconButton>
+                    {own && (
+                      <IconButton
+                        label="Remove unavailable sound from crate"
+                        onClick={() => removeFromCrate(sid)}
+                        className="h-7 w-7"
+                      >
+                        <X size={15} />
+                      </IconButton>
+                    )}
                   </div>
                 ),
               )}

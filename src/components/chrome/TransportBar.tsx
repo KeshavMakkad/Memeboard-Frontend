@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { usePlayer } from '../../context/PlayerContext';
 import { formatTime } from '../../utils/format';
+import OwnerLink from '../sound/OwnerLink';
 import { IconButton } from '../ui';
 
 function Vu() {
@@ -80,7 +81,7 @@ export default function TransportBar() {
               </p>
               <p className="flex items-center gap-2 truncate text-xs text-muted">
                 {isPlaying && <Vu />}
-                <span className="truncate">{current.ownerName ?? 'the void'}</span>
+                <OwnerLink sound={current} className="truncate" />
               </p>
             </>
           ) : (

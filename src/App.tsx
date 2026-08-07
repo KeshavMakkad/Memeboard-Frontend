@@ -12,6 +12,7 @@ import CrateDetailView from './views/CrateDetailView';
 import CratesView from './views/CratesView';
 import HomeView from './views/HomeView';
 import LibraryView from './views/LibraryView';
+import ProfileView from './views/ProfileView';
 import StatsView from './views/StatsView';
 
 function Splash() {
@@ -39,6 +40,7 @@ function Gate() {
               <Route path="/crates/:id" element={<CrateDetailView />} />
               <Route path="/library" element={<LibraryView />} />
               <Route path="/stats" element={<StatsView />} />
+              <Route path="/u/:id" element={<ProfileView />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

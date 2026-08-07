@@ -38,34 +38,36 @@ export default function SoundRow({
         type="button"
         aria-label={`Play ${sound.name}`}
         onClick={onFire}
-        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+        className={`chunk chunk-press flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xl shadow-hard-sm ${
+          playing ? 'bg-volt' : 'bg-card'
+        }`}
       >
-        <span
-          aria-hidden
-          className={`chunk flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xl shadow-hard-sm ${
-            playing ? 'bg-volt' : 'bg-card'
-          }`}
-        >
-          {sound.emoji}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 truncate text-sm font-bold">
-            <span className="truncate">{sound.name}</span>
-            {playing && (
-              <span aria-hidden className="vu shrink-0 text-volt">
-                <span />
-                <span />
-                <span />
-                <span />
-              </span>
-            )}
-            {!sound.isPublic && <Lock size={11} aria-label="Private" className="shrink-0 text-muted" />}
-          </span>
-          <span className="block truncate text-xs text-muted">
-            {subtitle ?? <OwnerLink sound={sound} />}
-          </span>
-        </span>
+        <span aria-hidden>{sound.emoji}</span>
       </button>
+      <div className="min-w-0 flex-1">
+        {/* Duplicate trigger for the big hit area; the tile is the tab stop. */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={onFire}
+          className="flex max-w-full items-center gap-1.5 text-left text-sm font-bold"
+        >
+          <span className="truncate">{sound.name}</span>
+          {playing && (
+            <span className="vu shrink-0 text-volt">
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
+          )}
+          {!sound.isPublic && <Lock size={11} className="shrink-0 text-muted" />}
+        </button>
+        <span className="block truncate text-xs text-muted">
+          {subtitle ?? <OwnerLink sound={sound} />}
+        </span>
+      </div>
 
       {/* Tags — desktop garnish */}
       <span className="hidden max-w-48 shrink-0 gap-1 overflow-hidden lg:flex">

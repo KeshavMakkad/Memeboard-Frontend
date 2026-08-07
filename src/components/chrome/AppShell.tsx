@@ -32,16 +32,23 @@ function UserBlock({ compact = false }: { compact?: boolean }) {
   if (!user) return null;
   const initial = (user.displayName.trim()[0] ?? '?').toUpperCase();
   return (
-    <div className="flex items-center gap-2">
-      <span
-        aria-hidden
-        className="chunk flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan text-sm font-extrabold text-accent-ink shadow-hard-sm"
+    <div className="flex min-w-0 items-center gap-2">
+      <NavLink
+        to={`/u/${user.id}`}
+        aria-label="Your profile"
+        data-testid="own-profile-link"
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg p-0.5 transition-colors hover:bg-overlay"
       >
-        {initial}
-      </span>
-      {!compact && (
-        <span className="min-w-0 flex-1 truncate text-sm font-bold">{user.displayName}</span>
-      )}
+        <span
+          aria-hidden
+          className="chunk flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan text-sm font-extrabold text-accent-ink shadow-hard-sm"
+        >
+          {initial}
+        </span>
+        {!compact && (
+          <span className="min-w-0 flex-1 truncate text-sm font-bold">{user.displayName}</span>
+        )}
+      </NavLink>
       <IconButton label="Log out" data-testid="logout" onClick={logout}>
         <LogOut size={18} />
       </IconButton>
