@@ -1,166 +1,248 @@
-@import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..700&display=swap');
-@config "../tailwind.config.js";
+@import 'tailwindcss';
 
-/* ---- Design tokens (dark = default) ----
-   Gradient-rich modern on deep green-tinted charcoal. Accent is neon
-   green (`--led`) flowing into teal/cyan via `--grad`; `--go` = playing,
-   `--stop` = danger. Token names kept stable across restyles. */
-:root {
-  --bg: #0b0f0d;
-  --panel: #101512;
-  --raised: #182019;
-  --fill: rgba(190, 255, 220, 0.055);
-  --fill-2: rgba(190, 255, 220, 0.1);
-  --line: rgba(190, 255, 220, 0.11);
-  --ink: #eafff2;
-  --muted: #93a89b;
-  --faint: #5c6f63;
-  --led: #2bff88;
-  --led-strong: #6dffae;
-  --led-ink: #03130a; /* text on a green surface */
-  --go: #2de3c3;
-  --stop: #ff5470;
-  --grad: linear-gradient(135deg, #2bff88 0%, #14e6b2 55%, #00c2ff 120%);
-  --app-bg:
-    radial-gradient(1000px 480px at 12% -8%, rgba(43, 255, 136, 0.08), transparent 60%),
-    radial-gradient(900px 520px at 105% 105%, rgba(0, 194, 255, 0.06), transparent 55%),
-    #0b0f0d;
+/* ---------------------------------------------------------------------------
+   MemeBoard "Volt Arcade" design system.
+
+   The chassis is a clean music app: ink surfaces, quiet hairlines, dense
+   type. The personality is arcade: three loud accents (volt / coral / cyan),
+   2px edges with hard offset shadows, and pads that physically punch down.
+   Components read from the semantic tokens below — never raw hex.
+--------------------------------------------------------------------------- */
+
+/* Theme tokens. Dark is the default; light is a paper take on the same ink. */
+:root,
+:root[data-theme='dark'] {
   color-scheme: dark;
+
+  --t-bg: #0b0c10; /* page */
+  --t-surface: #12141b; /* nav, transport, modals */
+  --t-card: #171a23; /* rows, cards, inputs */
+  --t-overlay: #1f2330; /* hover fills */
+  --t-line: #272c3a; /* hairline borders */
+  --t-edge: #e9ebf2; /* chunky 2px borders on interactive blocks */
+  --t-hard: #000000; /* hard offset shadows */
+
+  --t-ink: #f2f4fa;
+  --t-muted: #a7aebf;
+  --t-faint: #6a7183;
+
+  --t-volt: #ffd60a; /* fire / primary action / playing */
+  --t-coral: #ff4d4d; /* love / heat / danger */
+  --t-cyan: #29d9ff; /* selection / links / info */
+  --t-accent-ink: #131203; /* text on any accent surface */
 }
 
-/* Light = clean white with deeper greens so contrast holds. */
-:root[data-theme="light"] {
-  --bg: #f2f7f3;
-  --panel: #ffffff;
-  --raised: #ecf3ee;
-  --fill: rgba(8, 40, 24, 0.045);
-  --fill-2: rgba(8, 40, 24, 0.085);
-  --line: rgba(8, 40, 24, 0.12);
-  --ink: #0c1710;
-  --muted: #56695e;
-  --faint: #8ba093;
-  --led: #059452;
-  --led-strong: #047a44;
-  --led-ink: #ffffff;
-  --go: #0d9488;
-  --stop: #dc2626;
-  --grad: linear-gradient(135deg, #05a35b 0%, #089e8f 55%, #0284c7 120%);
-  --app-bg:
-    radial-gradient(1000px 480px at 12% -8%, rgba(5, 148, 82, 0.07), transparent 60%),
-    radial-gradient(900px 520px at 105% 105%, rgba(2, 132, 199, 0.05), transparent 55%),
-    #f2f7f3;
+:root[data-theme='light'] {
   color-scheme: light;
+
+  --t-bg: #f4f3ee;
+  --t-surface: #fbfaf6;
+  --t-card: #ffffff;
+  --t-overlay: #eae7db;
+  --t-line: #d9d5c7;
+  --t-edge: #15161a;
+  --t-hard: #15161a;
+
+  --t-ink: #15161a;
+  --t-muted: #565b68;
+  --t-faint: #90939e;
+
+  --t-volt: #ffd60a;
+  --t-coral: #f43b3b;
+  --t-cyan: #1fc9ee;
+  --t-accent-ink: #131203;
 }
 
-* {
-  box-sizing: border-box;
+@theme inline {
+  /* Wipe Tailwind's stock palette so only the system's colors exist. */
+  --color-*: initial;
+
+  --color-bg: var(--t-bg);
+  --color-surface: var(--t-surface);
+  --color-card: var(--t-card);
+  --color-overlay: var(--t-overlay);
+  --color-line: var(--t-line);
+  --color-edge: var(--t-edge);
+  --color-hard: var(--t-hard);
+
+  --color-ink: var(--t-ink);
+  --color-muted: var(--t-muted);
+  --color-faint: var(--t-faint);
+
+  --color-volt: var(--t-volt);
+  --color-coral: var(--t-coral);
+  --color-cyan: var(--t-cyan);
+  --color-accent-ink: var(--t-accent-ink);
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --shadow-hard: 4px 4px 0 0 var(--t-hard);
+  --shadow-hard-sm: 3px 3px 0 0 var(--t-hard);
+  --shadow-hard-lg: 6px 6px 0 0 var(--t-hard);
+  --shadow-pressed: 1px 1px 0 0 var(--t-hard);
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-body {
-  min-height: 100vh;
-  font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: var(--ink);
-  background: var(--app-bg);
-  background-attachment: fixed;
-  letter-spacing: -0.011em;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
+/* ------------------------------------------------------------------- base */
 
-h1, h2, h3, h4, h5, h6 {
-  color: var(--ink);
-  letter-spacing: -0.02em;
-  margin: 0;
-}
+@layer base {
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    letter-spacing: -0.008em;
+    text-rendering: optimizeLegibility;
+  }
 
-input, textarea, select, button {
-  font-family: inherit;
-}
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 
-input::placeholder, textarea::placeholder {
-  color: var(--faint);
-}
+  /* Visible, loud focus for every keyboard user. */
+  :focus-visible {
+    outline: 3px solid var(--t-cyan);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 
-::selection {
-  background: color-mix(in srgb, var(--led) 32%, transparent);
-}
+  ::selection {
+    background: var(--t-volt);
+    color: var(--t-accent-ink);
+  }
 
-/* Tabular figures wherever numbers line up (counts, meters, stats). */
-.tnum {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
-}
-
-/* Primary-action surface: the signature gradient. */
-.grad-accent {
-  background-image: var(--grad);
-  color: var(--led-ink);
-}
-
-/* Gradient-clipped display text for hero moments. */
-.grad-text {
-  background-image: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Soft pad/tile surface: faint top light so pads read as pressable. */
-.pad-surface {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ink) 5%, var(--panel)),
-    var(--panel) 70%
-  );
-}
-
-/* Mono micro-label for section headers, counters, and chips. */
-.silkscreen {
-  font-family: 'Geist Mono', ui-monospace, monospace;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-/* Hide scrollbars on horizontal strips without killing scroll. */
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Visible keyboard focus for accessibility. */
-:focus-visible {
-  outline: 2px solid var(--led);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--t-ink) 18%, transparent);
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
 }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-  border-radius: 6px;
-  border: 2px solid transparent;
-  background-clip: content-box;
+/* ------------------------------------------------------------- components */
+
+@layer components {
+  /* The brutalist block: 2px edge + hard offset shadow. */
+  .chunk {
+    border: 2px solid var(--t-edge);
+    border-radius: 10px;
+    box-shadow: var(--shadow-hard);
+  }
+
+  /* Interactive chunk: punches down into its shadow when pressed. */
+  .chunk-press {
+    transition:
+      translate 70ms ease-out,
+      box-shadow 70ms ease-out;
+  }
+  .chunk-press:active {
+    translate: 3px 3px;
+    box-shadow: var(--shadow-pressed);
+  }
+
+  /* UPPERCASE sticker microcopy. */
+  .sticker {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  /* Tabular figures wherever numbers line up (counts, meters, stats). */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hide scrollbars on shelves without killing scroll. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
-  background-clip: content-box;
+
+/* ------------------------------------------------------------------ motion */
+
+/* Stepped VU meter — blocky on purpose, like an arcade cabinet. */
+@keyframes vu-bounce {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.vu {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.9em;
+}
+.vu > span {
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: vu-bounce 0.42s steps(3, jump-none) infinite alternate;
+}
+.vu > span:nth-child(2) {
+  animation-delay: -0.14s;
+  animation-duration: 0.36s;
+}
+.vu > span:nth-child(3) {
+  animation-delay: -0.28s;
+  animation-duration: 0.5s;
+}
+.vu > span:nth-child(4) {
+  animation-delay: -0.07s;
+  animation-duration: 0.31s;
+}
+
+/* Skeleton shimmer. */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  background: var(--t-overlay);
+  border-radius: 8px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .vu > span {
+    transform: scaleY(0.7);
+    animation: none;
+  }
+  .skeleton {
+    animation: none;
+    opacity: 0.7;
+  }
 }

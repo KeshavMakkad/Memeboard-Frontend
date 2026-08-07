@@ -1,30 +1,53 @@
-import AppShell from './components/AppShell';
-import AuthScreen from './components/AuthScreen';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import AppShell from './components/chrome/AppShell';
+import Logo from './components/Logo';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { PlayerProvider } from './context/PlayerContext';
+import { SoundStoreProvider } from './context/SoundStoreContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
+import AuthView from './views/AuthView';
+import BoardView from './views/BoardView';
+import HomeView from './views/HomeView';
 
-function Gate() {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-line border-t-led rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  return user ? <AppShell /> : <AuthScreen />;
-}
-
-function App() {
+function Splash() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
-    </ThemeProvider>
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
+      <Logo />
+      <p className="sticker text-faint">warming up the amps…</p>
+    </div>
   );
 }
 
-export default App;
+function Gate() {
+  const { user, loading } = useAuth();
+  if (loading) return <Splash />;
+  if (!user) return <AuthView />;
+  return (
+    <SoundStoreProvider>
+      <PlayerProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route index element={<HomeView />} />
+              <Route path="/board" element={<BoardView />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </PlayerProvider>
+    </SoundStoreProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <Gate />
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}
