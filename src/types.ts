@@ -6,6 +6,26 @@ export interface User {
   createdAt: string;
 }
 
+/** Public profile of any user, incl. whether the caller follows them. */
+export interface UserProfile {
+  id: number;
+  displayName: string;
+  bio: string | null;
+  createdAt: string;
+  soundCount: number;
+  followerCount: number;
+  followingCount: number;
+  totalPlays: number;
+  isFollowing: boolean;
+}
+
+/** Compact user row for follower/following lists. */
+export interface UserSummary {
+  id: number;
+  displayName: string;
+  bio: string | null;
+}
+
 export interface Sound {
   id: number;
   name: string;

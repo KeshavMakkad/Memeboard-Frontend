@@ -8,7 +8,9 @@ import type {
   Sound,
   Tag,
   User,
+  UserProfile,
   UserStats,
+  UserSummary,
 } from '../types';
 import { ApiError, apiFetch, getToken, setToken } from './client';
 
@@ -373,6 +375,96 @@ export async function downloadSound(sound: Sound): Promise<void> {
   URL.revokeObjectURL(objectUrl);
 }
 
+// --- Users & the social graph ---
+
+interface RawUserProfile {
+  id: number;
+  display_name: string;
+  bio: string | null;
+  created_at: string;
+  sound_count: number;
+  follower_count: number;
+  following_count: number;
+  total_plays: number;
+  is_following: boolean;
+}
+
+interface RawUserSummary {
+  id: number;
+  display_name: string;
+  bio: string | null;
+}
+
+const mapProfile = (r: RawUserProfile): UserProfile => ({
+  id: r.id,
+  displayName: r.display_name,
+  bio: r.bio,
+  createdAt: r.created_at,
+  soundCount: r.sound_count,
+  followerCount: r.follower_count,
+  followingCount: r.following_count,
+  totalPlays: r.total_plays,
+  isFollowing: r.is_following,
+});
+
+const mapSummary = (r: RawUserSummary): UserSummary => ({
+  id: r.id,
+  displayName: r.display_name,
+  bio: r.bio,
+});
+
+export async function fetchUserProfile(userId: number): Promise<UserProfile> {
+  return mapProfile(await apiFetch<RawUserProfile>(`/api/users/${userId}`));
+}
+
+/** A user's sounds: public only, unless you're looking at yourself. */
+export async function listUserSounds(
+  userId: number,
+  query: { limit?: number; offset?: number } = {},
+): Promise<Page<Sound>> {
+  const params = new URLSearchParams();
+  if (query.limit != null) params.set('limit', String(query.limit));
+  if (query.offset != null) params.set('offset', String(query.offset));
+  const qs = params.toString();
+  return mapPage(await apiFetch<RawPage>(`/api/users/${userId}/sounds${qs ? `?${qs}` : ''}`));
+}
+
+export async function listUserPlaylists(userId: number): Promise<Playlist[]> {
+  const raw = await apiFetch<RawPlaylist[]>(`/api/users/${userId}/playlists`);
+  return raw.map(mapPlaylist);
+}
+
+/** Follow/unfollow both return the fresh profile — use it to reconcile. */
+export async function followUser(userId: number): Promise<UserProfile> {
+  return mapProfile(
+    await apiFetch<RawUserProfile>(`/api/users/${userId}/follow`, { method: 'POST' }),
+  );
+}
+
+export async function unfollowUser(userId: number): Promise<UserProfile> {
+  return mapProfile(
+    await apiFetch<RawUserProfile>(`/api/users/${userId}/follow`, { method: 'DELETE' }),
+  );
+}
+
+export async function fetchFollowers(): Promise<UserSummary[]> {
+  const raw = await apiFetch<RawUserSummary[]>('/api/me/followers');
+  return raw.map(mapSummary);
+}
+
+export async function fetchFollowing(): Promise<UserSummary[]> {
+  const raw = await apiFetch<RawUserSummary[]>('/api/me/following');
+  return raw.map(mapSummary);
+}
+
+/** Edit your own display name and/or bio. */
+export async function updateMe(patch: { displayName?: string; bio?: string }): Promise<User> {
+  const body: Record<string, unknown> = {};
+  if (patch.displayName !== undefined) body.display_name = patch.displayName;
+  if (patch.bio !== undefined) body.bio = patch.bio;
+  return mapUser(await apiFetch<RawUser>('/api/me', { method: 'PATCH', body: JSON.stringify(body) }));
+}
+
 // --- Playlists ---
 
 export async function listPlaylists(): Promise<Playlist[]> {
@@ -386,6 +478,26 @@ export async function createPlaylist(name: string, isPrivate = false): Promise<P
     body: JSON.stringify({ name, is_private: isPrivate }),
   });
   return mapPlaylist(raw);
+}
+
+/** Rename a crate and/or flip its privacy. */
+export async function updatePlaylist(
+  id: number,
+  patch: { name?: string; isPrivate?: boolean },
+): Promise<Playlist> {
+  const body: Record<string, unknown> = {};
+  if (patch.name !== undefined) body.name = patch.name;
+  if (patch.isPrivate !== undefined) body.is_private = patch.isPrivate;
+  return mapPlaylist(
+    await apiFetch<RawPlaylist>(`/api/playlists/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+export async function fetchPlaylist(id: number): Promise<Playlist> {
+  return mapPlaylist(await apiFetch<RawPlaylist>(`/api/playlists/${id}`));
 }
 
 export async function deletePlaylist(id: number): Promise<void> {
