@@ -161,7 +161,9 @@ export default function CrateDetailView() {
                 {crate.name}
               </h1>
               <p className="sticker mt-1 flex items-center gap-2 text-faint">
-                <span className="tnum">{crate.soundIds.length} sounds</span>
+                <span className="tnum">
+                  {crate.soundIds.length} {crate.soundIds.length === 1 ? 'sound' : 'sounds'}
+                </span>
                 <span>by {crate.ownerName}</span>
                 {crate.isPrivate && (
                   <span className="flex items-center gap-1">
