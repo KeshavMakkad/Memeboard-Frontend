@@ -17,10 +17,6 @@ dist-ssr
 .env.*
 !.env.example
 
-# Tooling
-.claude
-context.md
-
 # Playwright output
 test-results
 playwright-report
