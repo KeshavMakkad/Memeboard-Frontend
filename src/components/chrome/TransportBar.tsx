@@ -52,10 +52,10 @@ export default function TransportBar() {
         value={Math.min(player.currentTime, player.duration || 0)}
         onChange={(e) => player.seek(Number(e.target.value))}
         disabled={disabled}
-        className="absolute -top-[7px] left-0 h-3 w-full cursor-pointer appearance-auto accent-volt disabled:cursor-default"
+        className="absolute -top-[7px] left-0 h-3 w-full cursor-pointer appearance-auto accent-volt disabled:cursor-default disabled:opacity-0"
       />
 
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-20">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-20">
         {/* What's playing */}
         <motion.span
           aria-hidden
@@ -67,7 +67,7 @@ export default function TransportBar() {
               ? { repeat: Infinity, duration: 0.7, ease: 'easeInOut' }
               : { duration: 0.1 }
           }
-          className={`chunk flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xl shadow-hard-sm ${
+          className={`chunk flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg shadow-hard-sm md:h-10 md:w-10 md:text-xl ${
             isPlaying ? 'bg-volt' : 'bg-card'
           }`}
         >
@@ -108,7 +108,7 @@ export default function TransportBar() {
             data-testid="play-pause"
             onClick={player.toggle}
             disabled={disabled}
-            className="chunk chunk-press mx-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-volt text-accent-ink disabled:opacity-40"
+            className="chunk chunk-press mx-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-volt text-accent-ink disabled:opacity-40 md:h-11 md:w-11"
           >
             {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
           </button>

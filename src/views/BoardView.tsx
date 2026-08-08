@@ -147,7 +147,7 @@ export default function BoardView() {
       {/* Header */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">the board</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">the board</h1>
           <p className="sticker mt-1 text-faint">
             {loading ? 'counting…' : `${sort === 'mine' ? visible.length : total} certified bangers`}
           </p>
@@ -193,7 +193,7 @@ export default function BoardView() {
         </div>
       ) : tags.length > 0 ? (
         <div
-          className="scrollbar-none -mx-4 mb-5 flex gap-2 overflow-x-auto px-4"
+          className="scrollbar-none -mx-3 mb-5 flex gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4"
           role="group"
           aria-label="Filter by tag"
         >

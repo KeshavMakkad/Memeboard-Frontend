@@ -83,7 +83,7 @@ export default function HomeView() {
   return (
     <section aria-label="Home" data-testid="home">
       <header className="mb-6">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
           yo, {firstName} <span aria-hidden>👋</span>
         </h1>
         <p className="sticker mt-1 text-faint">what are we blasting today?</p>
@@ -122,7 +122,7 @@ export default function HomeView() {
           {sections.map((section) => (
             <div key={section.key} data-testid={`shelf-${section.key}`}>
               <h2 className="mb-3 font-display text-lg font-bold">{section.title}</h2>
-              <div className="scrollbar-none -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1">
+              <div className="scrollbar-none -mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:gap-4 sm:px-4">
                 {section.sounds.map((sound) => (
                   <ShelfCard
                     key={`${section.key}-${sound.id}`}

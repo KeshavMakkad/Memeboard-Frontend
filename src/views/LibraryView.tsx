@@ -72,7 +72,7 @@ export default function LibraryView() {
   return (
     <section aria-label="Library" data-testid="library">
       <div className="mb-5">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">library</h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">library</h1>
         <p className="sticker mt-1 text-faint">your noise, catalogued</p>
       </div>
 

@@ -28,7 +28,7 @@ export default function SoundPad({ sound, playing, onFire, onTag, menu }: SoundP
   return (
     <article
       aria-label={sound.name}
-      className={`chunk chunk-press flex flex-col p-3 transition-colors ${
+      className={`chunk chunk-press flex flex-col p-2.5 transition-colors sm:p-3 ${
         lit ? 'bg-volt text-accent-ink' : 'bg-card'
       }`}
     >
@@ -36,9 +36,9 @@ export default function SoundPad({ sound, playing, onFire, onTag, menu }: SoundP
         type="button"
         aria-label={`Play ${sound.name}`}
         onClick={onFire}
-        className="mb-2 flex min-h-24 w-full flex-col items-start gap-2 text-left"
+        className="mb-2 flex min-h-18 w-full flex-col items-start gap-1.5 text-left sm:min-h-24 sm:gap-2"
       >
-        <span aria-hidden className="text-4xl leading-none">
+        <span aria-hidden className="text-3xl leading-none sm:text-4xl">
           {sound.emoji}
         </span>
         <span className="line-clamp-2 font-display text-sm font-bold leading-snug">

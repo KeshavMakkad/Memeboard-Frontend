@@ -156,8 +156,8 @@ export default function CrateDetailView() {
       ) : (
         <>
           <div className="mb-6 flex flex-wrap items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate font-display text-3xl font-extrabold tracking-tight">
+            <div className="min-w-full sm:min-w-0 sm:flex-1">
+              <h1 className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                 {crate.name}
               </h1>
               <p className="sticker mt-1 flex items-center gap-2 text-faint">

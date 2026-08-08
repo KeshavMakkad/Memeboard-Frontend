@@ -45,7 +45,7 @@ export default function CratesView() {
     <section aria-label="Crates" data-testid="crates">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">crates</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">crates</h1>
           <p className="sticker mt-1 text-faint">
             {crates ? `${crates.length} in the stack` : 'counting…'}
           </p>

@@ -165,7 +165,7 @@ export default function ProfileView() {
               {(profile.displayName.trim()[0] ?? '?').toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate font-display text-3xl font-extrabold tracking-tight">
+              <h1 className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                 {profile.displayName}
               </h1>
               {profile.bio ? (
@@ -185,7 +185,7 @@ export default function ProfileView() {
               </p>
             </div>
             {own ? (
-              <Button variant="card" onClick={() => setEditing(true)}>
+              <Button variant="card" onClick={() => setEditing(true)} className="w-full sm:w-auto">
                 <Pencil size={15} /> edit profile
               </Button>
             ) : (
@@ -195,6 +195,7 @@ export default function ProfileView() {
                 disabled={followBusy}
                 aria-pressed={profile.isFollowing}
                 data-testid="follow-btn"
+                className="w-full sm:w-auto"
               >
                 {profile.isFollowing ? (
                   <>

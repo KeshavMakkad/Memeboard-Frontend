@@ -13,8 +13,8 @@ const DAYS = 30;
 
 function Tile({ label, value, testId }: { label: string; value: number; testId: string }) {
   return (
-    <div className="chunk bg-card p-4">
-      <p className="tnum font-display text-2xl font-extrabold" data-testid={testId}>
+    <div className="chunk bg-card p-3 sm:p-4">
+      <p className="tnum font-display text-xl font-extrabold sm:text-2xl" data-testid={testId}>
         {formatCount(value)}
       </p>
       <p className="sticker mt-1 text-muted">{label}</p>
@@ -103,7 +103,7 @@ export default function StatsView() {
   return (
     <section aria-label="Stats" data-testid="stats">
       <div className="mb-5">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">receipts</h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">receipts</h1>
         <p className="sticker mt-1 text-faint">your listening, itemized</p>
       </div>
 

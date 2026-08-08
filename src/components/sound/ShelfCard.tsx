@@ -12,12 +12,12 @@ interface ShelfCardProps {
 /** One card on a home shelf: a big pressable emoji tile. */
 export default function ShelfCard({ sound, reason, playing, onFire }: ShelfCardProps) {
   return (
-    <div className="w-36 shrink-0 snap-start">
+    <div className="w-28 shrink-0 snap-start sm:w-36">
       <button
         type="button"
         aria-label={`Play ${sound.name}`}
         onClick={onFire}
-        className={`chunk chunk-press relative flex aspect-square w-full items-center justify-center text-5xl transition-colors ${
+        className={`chunk chunk-press relative flex aspect-square w-full items-center justify-center text-4xl transition-colors sm:text-5xl ${
           playing ? 'bg-volt' : 'bg-card hover:bg-overlay'
         }`}
       >
