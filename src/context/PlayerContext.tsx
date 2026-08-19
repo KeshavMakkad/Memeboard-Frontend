@@ -16,7 +16,12 @@ import { useToast } from './ToastContext';
 const VOLUME_KEY = 'memeboard_volume';
 
 function storedVolume(): number {
-  const v = Number(localStorage.getItem(VOLUME_KEY));
+  // getItem returns null when nothing is stored, and Number(null) is 0 — which
+  // passes every check below, so a first-time visitor would start silent.
+  // Treat "no stored preference" as full volume before coercing.
+  const raw = localStorage.getItem(VOLUME_KEY);
+  if (raw === null || raw.trim() === '') return 1;
+  const v = Number(raw);
   return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 1;
 }
 
