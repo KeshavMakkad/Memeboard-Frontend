@@ -124,8 +124,10 @@ export default function TransportBar() {
           <span>{formatTime(player.duration)}</span>
         </div>
 
-        {/* Volume + unload */}
-        <div className="hidden items-center gap-1 md:flex">
+        {/* Volume + unload. The mute toggle stays at every width — hiding it on
+            phones left no way to unmute from a handset. The slider needs room,
+            so it arrives once there is some. */}
+        <div className="flex items-center gap-1">
           <IconButton
             label={player.muted ? 'Unmute' : 'Mute'}
             onClick={player.toggleMute}
@@ -140,7 +142,7 @@ export default function TransportBar() {
             step={0.01}
             value={player.muted ? 0 : player.volume}
             onChange={(e) => player.setVolume(Number(e.target.value))}
-            className="w-24 cursor-pointer accent-volt"
+            className="hidden w-24 cursor-pointer accent-volt sm:block"
           />
         </div>
         <IconButton
