@@ -168,10 +168,6 @@ export default function AuthView() {
             </Button>
           </form>
         </div>
-
-        <p className="sticker mt-6 text-faint">
-          demo account · demo@memeboard.app · memeboard123
-        </p>
       </div>
     </div>
   );
